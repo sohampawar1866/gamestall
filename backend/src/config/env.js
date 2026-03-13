@@ -8,8 +8,6 @@ const envSchema = z.object({
   PORT: z.string().default('4000'),
   SUPABASE_URL: z.string().url(),
   SUPABASE_SERVICE_ROLE_KEY: z.string(),
-  MAIN_SUPABASE_URL: z.string().url(),
-  MAIN_SUPABASE_SERVICE_ROLE_KEY: z.string(),
   RAZORPAY_KEY_ID: z.string(),
   RAZORPAY_KEY_SECRET: z.string(),
   RAZORPAY_WEBHOOK_SECRET: z.string(),

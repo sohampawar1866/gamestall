@@ -1,7 +1,7 @@
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { env } from '../config/env.js';
-import { supabase, mainSupabase } from '../config/supabase.js';
+import { supabase } from '../config/supabase.js';
 
 export const studentLogin = async (req, res, next) => {
     try {
@@ -11,8 +11,8 @@ export const studentLogin = async (req, res, next) => {
             return res.status(400).json({ error: 'student_id and password are required' });
         }
 
-        // Lookup student in main database
-        const { data: student, error } = await mainSupabase
+        // Lookup student in local database
+        const { data: student, error } = await supabase
             .from('students')
             .select('id, email, password_hash, student_id, id_type, house, name')
             .eq('student_id', student_id)
@@ -45,6 +45,78 @@ export const studentLogin = async (req, res, next) => {
         const { password_hash, ...studentProfile } = student;
 
         res.json({ token, student: studentProfile });
+    } catch (error) {
+        next(error);
+    }
+};
+
+export const studentSignup = async (req, res, next) => {
+    try {
+        const { name, email, password } = req.body;
+
+        if (!name || !email || !password) {
+            return res.status(400).json({ error: 'Name, email, and password are required' });
+        }
+
+        // Check if email already exists
+        const { data: existingUser } = await supabase
+            .from('students')
+            .select('id')
+            .eq('email', email)
+            .single();
+
+        // Single returns error PGRST116 if no rows found. If existingUser is truthy, it exists.
+        if (existingUser) {
+            return res.status(409).json({ error: 'Email already registered' });
+        }
+
+        const isIIITN = email.endsWith('@iiitn.ac.in');
+        const id_type = isIIITN ? 'BTID' : 'ABID';
+
+        let student_id;
+        if (isIIITN) {
+            student_id = email.split('@')[0].toUpperCase();
+        } else {
+            student_id = 'ABID-' + Math.random().toString(36).substring(2, 8).toUpperCase();
+        }
+
+        const house = Math.floor(Math.random() * 4); // 0, 1, 2, 3
+        const password_hash = await bcrypt.hash(password, 10);
+
+        const { data: newUser, error: insertError } = await supabase
+            .from('students')
+            .insert({
+                name,
+                email,
+                password_hash,
+                student_id,
+                id_type,
+                house
+            })
+            .select('id, name, email, student_id, id_type, house')
+            .single();
+
+        if (insertError) {
+            // Check for student_id unique violation
+            if (insertError.code === '23505') {
+                return res.status(409).json({ error: 'Account already exists' });
+            }
+            throw new Error(insertError.message);
+        }
+
+        const token = jwt.sign(
+            {
+                sub: newUser.id,
+                student_id: newUser.student_id,
+                id_type: newUser.id_type,
+                house: newUser.house,
+                name: newUser.name
+            },
+            env.JWT_SECRET,
+            { expiresIn: env.JWT_EXPIRES_IN }
+        );
+
+        res.status(201).json({ token, student: newUser });
     } catch (error) {
         next(error);
     }

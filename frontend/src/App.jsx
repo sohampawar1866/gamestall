@@ -3,6 +3,7 @@ import { useAuth } from './store/useAuth';
 
 // Pages
 import LoginPage from './pages/LoginPage';
+import SignupPage from './pages/SignupPage';
 import HomePage from './pages/HomePage';
 import StallPage from './pages/StallPage';
 import ReceiptPage from './pages/ReceiptPage';
@@ -25,6 +26,7 @@ function App() {
       <div className="min-h-screen text-white flex flex-col items-center">
         <Routes>
           <Route path="/login" element={<LoginPage />} />
+          <Route path="/signup" element={<SignupPage />} />
           <Route path="/admin/login" element={<LoginPage adminMode />} />
 
           {/* Unimplemented pages mapped to dummy divs for now */}

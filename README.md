@@ -16,8 +16,7 @@ Please refer to the `STRUCTURE.md` file for an outline of the repository logic a
 2. Create a `.env` in the `frontend/` containing:
    - `VITE_API_URL`
    - `VITE_RAZORPAY_KEY_ID`
-   - `VITE_APP_NAME`
-3. Execute the SQL schema in your Supabase project.
+3. Execute the SQL schema (`backend/database.sql`) in your Supabase project.
 
 ### Running the App
 **Frontend:**

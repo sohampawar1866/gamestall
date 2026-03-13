@@ -9,10 +9,4 @@ export const supabase = createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE
     },
 });
 
-// Main Website DB client (Read-only access)
-export const mainSupabase = createClient(env.MAIN_SUPABASE_URL, env.MAIN_SUPABASE_SERVICE_ROLE_KEY, {
-    auth: {
-        persistSession: false,
-        autoRefreshToken: false,
-    },
-});
+

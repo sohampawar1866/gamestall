@@ -21,8 +21,8 @@ api.interceptors.response.use(
     (error) => {
         if (error.response?.status === 401) {
             if (error.response?.data?.error === 'Session expired' || error.response?.data?.error === 'Invalid token') {
-                // useAuth.getState().logout();
-                // Optional: window.location.href = '/login';
+                useAuth.getState().logout();
+                window.location.href = '/login';
             }
         }
         return Promise.reject(error);

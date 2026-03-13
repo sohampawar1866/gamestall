@@ -121,7 +121,10 @@ export default function LoginPage({ adminMode = false }) {
                 <div className="mt-6 text-center text-sm" style={{ color: 'var(--color-cream-muted)', fontFamily: 'var(--font-body)' }}>
                     {!adminMode ? (
                         <>
-                            Use your main Abhivyakti website account to login.
+                            Don't have an account?{' '}
+                            <Link to="/signup" className="underline inline-block" style={{ color: 'var(--color-primary)' }}>
+                                Sign Up
+                            </Link>
                             <br />
                             <Link to="/admin/login" className="underline mt-2 inline-block" style={{ color: 'var(--color-primary)' }}>
                                 Go to Admin Login

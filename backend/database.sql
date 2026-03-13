@@ -2,6 +2,20 @@
 -- Run this in the SQL Editor of your Supabase project instance.
 
 -- ============================================================
+-- STUDENTS (New internal auth table)
+-- ============================================================
+CREATE TABLE students (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  name TEXT NOT NULL,
+  email TEXT UNIQUE NOT NULL,
+  password_hash TEXT NOT NULL,
+  student_id TEXT UNIQUE NOT NULL, -- BTID or ABID
+  id_type TEXT NOT NULL CHECK (id_type IN ('BTID', 'ABID')),
+  house INTEGER NOT NULL CHECK (house >= 0 AND house <= 3),
+  created_at TIMESTAMPTZ DEFAULT now()
+);
+
+-- ============================================================
 -- STALLS
 -- ============================================================
 CREATE TABLE stalls (
@@ -50,7 +64,7 @@ CREATE INDEX idx_tiers_game_id ON tiers(game_id);
 CREATE TABLE orders (
   id                  UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   razorpay_order_id   TEXT UNIQUE NOT NULL,   -- from Razorpay API
-  student_ref_id      UUID NOT NULL,           -- references main DB students.id
+  student_ref_id      UUID NOT NULL REFERENCES students(id), -- references internal students table
   student_id_str      TEXT NOT NULL,           -- BTID or ABID string
   tier_id             UUID NOT NULL REFERENCES tiers(id),
   game_id             UUID NOT NULL REFERENCES games(id),
@@ -116,12 +130,15 @@ ALTER TABLE tiers         ENABLE ROW LEVEL SECURITY;
 ALTER TABLE orders        ENABLE ROW LEVEL SECURITY;
 ALTER TABLE payments      ENABLE ROW LEVEL SECURITY;
 ALTER TABLE house_points  ENABLE ROW LEVEL SECURITY;
+ALTER TABLE students      ENABLE ROW LEVEL SECURITY;
 
 -- Public read for stalls, games, tiers (via anon key)
 CREATE POLICY "Public read stalls"  ON stalls       FOR SELECT USING (is_active = TRUE);
 CREATE POLICY "Public read games"   ON games        FOR SELECT USING (is_active = TRUE);
 CREATE POLICY "Public read tiers"   ON tiers        FOR SELECT USING (is_active = TRUE);
 CREATE POLICY "Public read points"  ON house_points FOR SELECT USING (TRUE);
+
+-- No public policies on Students table. All access is handled securely via the backend service role.
 
 -- Create a procedure for atomic house points addition
 CREATE OR REPLACE FUNCTION award_house_points(p_house INTEGER, p_points INTEGER)

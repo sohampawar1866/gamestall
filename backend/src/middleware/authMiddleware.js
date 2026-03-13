@@ -1,6 +1,6 @@
 import jwt from 'jsonwebtoken';
 import { env } from '../config/env.js';
-import { mainSupabase } from '../config/supabase.js';
+import { supabase } from '../config/supabase.js';
 
 export const requireAuth = async (req, res, next) => {
     try {
@@ -33,8 +33,8 @@ export const verifyActiveStudent = async (req, res, next) => {
             return res.status(401).json({ error: 'Authentication required' });
         }
 
-        // Read-only query to main DB to ensure user still exists and hasn't been disabled
-        const { data: student, error } = await mainSupabase
+        // Read-only query to DB to ensure user still exists
+        const { data: student, error } = await supabase
             .from('students')
             .select('id, house, name, student_id, id_type')
             .eq('id', req.user.sub)

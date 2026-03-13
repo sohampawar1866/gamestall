@@ -1,7 +1,7 @@
 import crypto from 'crypto';
 import { supabase } from '../config/supabase.js';
 import { createRazorpayOrder, verifyRazorpaySignature } from '../services/paymentService.js';
-import { awardHousePoints } from '../services/housePointsService.js';
+import { calculateHousePoints } from '../services/housePointsService.js';
 import { calculateRevenueShares } from '../services/revenueService.js';
 
 export const createOrder = async (req, res, next) => {
@@ -109,9 +109,20 @@ export const verifyPayment = async (req, res, next) => {
 
         // 2. Check status (Idempotency)
         if (order.status === 'paid') {
+            const points = calculateHousePoints(order.amount_paise);
             return res.json({
                 success: true,
                 message: 'Payment already processed idempotently',
+                payment_id: order.id,
+                receipt: {
+                    game_name: order.games.name,
+                    stall_name: order.stalls.name,
+                    tier_name: order.tiers.name,
+                    tries: order.tiers.tries,
+                    amount_paid: `₹${order.amount_paise / 100}`,
+                    house_points_awarded: points,
+                    transaction_id: razorpay_payment_id
+                }
             });
         }
 
@@ -127,8 +138,8 @@ export const verifyPayment = async (req, res, next) => {
         // 4. Calculate shares and points
         const { organizerSharePaise, stallOwnerSharePaise } = calculateRevenueShares(order.amount_paise);
 
-        // We award points right after we verify
-        const points = await awardHousePoints(order.house, order.amount_paise);
+        // Calculate points (awarded atomically via RPC below)
+        const points = calculateHousePoints(order.amount_paise);
 
         // 5. Update DB in a simulated transaction
         // Using atomic RPC instead of sequential queries to ensure robust data integrity
@@ -227,7 +238,7 @@ export const handleRazorpayWebhook = async (req, res, next) => {
             if (order && order.status === 'created') {
                 // Perform fallback verification and DB updates
                 const { organizerSharePaise, stallOwnerSharePaise } = calculateRevenueShares(order.amount_paise);
-                const points = await awardHousePoints(order.house, order.amount_paise);
+                const points = calculateHousePoints(order.amount_paise);
 
                 const { error: paymentError } = await supabase.rpc('verify_payment_transaction', {
                     p_order_id: order.id,
