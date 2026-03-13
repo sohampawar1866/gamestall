@@ -18,7 +18,7 @@ Please refer to the `STRUCTURE.md` file for an outline of the repository logic a
    - `VITE_RAZORPAY_KEY_ID`
 3. Execute the SQL schema (`backend/database.sql`) in your Supabase project.
 
-### Running the App
+### Running Locally
 **Frontend:**
 ```bash
 cd frontend
@@ -32,3 +32,22 @@ cd backend
 npm install
 npm run dev
 ```
+
+### Deployment & Build Process
+**Frontend (Vite + React)**:  
+The frontend requires a build step to bundle the Javascript and CSS for production.
+```bash
+cd frontend
+npm install
+npm run build
+```
+This generates a `dist/` folder which can be hosted on static platforms like Vercel, Netlify, or AWS S3.
+
+**Backend (Node.js ES Modules)**:  
+The Node API **does not require a build step**. It runs the raw JavaScript natively. Simply install the dependencies and execute the entry point.
+```bash
+cd backend
+npm install
+node src/index.js
+```
+For production environments (like Render, Railway, or VPS), you can directly use `node src/index.js` or a process manager like PM2 (`pm2 start src/index.js --name "gamestalls-api"`).
