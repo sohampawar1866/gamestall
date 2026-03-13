@@ -3,6 +3,7 @@ import { useNavigate, Link } from 'react-router-dom';
 import { useMutation } from '@tanstack/react-query';
 import api from '../utils/api';
 import { useAuth } from '../store/useAuth';
+import { GoogleLogin } from '@react-oauth/google';
 
 export default function LoginPage({ adminMode = false }) {
     const [identifier, setIdentifier] = useState('');
@@ -15,24 +16,29 @@ export default function LoginPage({ adminMode = false }) {
 
     const loginMutation = useMutation({
         mutationFn: async (credentials) => {
-            const endpoint = adminMode ? '/auth/admin/login' : '/auth/login';
-            const payload = adminMode
-                ? { email: credentials.identifier, password: credentials.password }
-                : { student_id: credentials.identifier, password: credentials.password };
-            const { data } = await api.post(endpoint, payload);
+            const { data } = await api.post('/auth/admin/login', { email: credentials.identifier, password: credentials.password });
             return data;
         },
         onSuccess: (data) => {
-            if (adminMode) {
-                setAdminLogin(data.admin, data.token);
-                navigate('/admin');
-            } else {
-                setStudentLogin(data.student, data.token);
-                navigate('/');
-            }
+            setAdminLogin(data.admin, data.token);
+            navigate('/admin');
         },
         onError: (error) => {
             setErrorMsg(error.response?.data?.error || 'Login failed. Please check credentials.');
+        }
+    });
+
+    const googleMutation = useMutation({
+        mutationFn: async (credential) => {
+            const { data } = await api.post('/auth/google', { credential });
+            return data;
+        },
+        onSuccess: (data) => {
+            setStudentLogin(data.student, data.token);
+            navigate('/');
+        },
+        onError: (error) => {
+            setErrorMsg(error.response?.data?.error || 'Google Sign-In failed.');
         }
     });
 
@@ -61,72 +67,91 @@ export default function LoginPage({ adminMode = false }) {
                     </div>
                 )}
 
-                <form onSubmit={handleSubmit} className="space-y-5">
-                    <div>
-                        <label className="block text-sm font-medium mb-2" style={{ color: 'var(--color-cream-muted)' }}>
-                            {adminMode ? 'Email Address' : 'Student ID (BT ID / AB ID)'}
-                        </label>
-                        <input
-                            type={adminMode ? "email" : "text"}
-                            value={identifier}
-                            onChange={(e) => setIdentifier(adminMode ? e.target.value : e.target.value.toUpperCase())}
-                            className="w-full rounded-xl px-4 py-3 focus:outline-none transition-all"
+                {adminMode ? (
+                    <form onSubmit={handleSubmit} className="space-y-5">
+                        <div>
+                            <label className="block text-sm font-medium mb-2" style={{ color: 'var(--color-cream-muted)' }}>
+                                Email Address
+                            </label>
+                            <input
+                                type="email"
+                                value={identifier}
+                                onChange={(e) => setIdentifier(e.target.value)}
+                                className="w-full rounded-xl px-4 py-3 focus:outline-none transition-all"
+                                style={{
+                                    background: 'rgba(28, 15, 5, 0.8)',
+                                    border: '1px solid rgba(192, 88, 0, 0.4)',
+                                    color: 'var(--color-cream)',
+                                    fontFamily: 'var(--font-body)',
+                                }}
+                                onFocus={e => e.target.style.border = '1px solid rgba(192, 88, 0, 0.9)'}
+                                onBlur={e => e.target.style.border = '1px solid rgba(192, 88, 0, 0.4)'}
+                                placeholder="admin@abhivyaktifest.in"
+                            />
+                        </div>
+
+                        <div>
+                            <label className="block text-sm font-medium mb-2" style={{ color: 'var(--color-cream-muted)' }}>
+                                Password
+                            </label>
+                            <input
+                                type="password"
+                                value={password}
+                                onChange={(e) => setPassword(e.target.value)}
+                                className="w-full rounded-xl px-4 py-3 focus:outline-none transition-all"
+                                style={{
+                                    background: 'rgba(28, 15, 5, 0.8)',
+                                    border: '1px solid rgba(192, 88, 0, 0.4)',
+                                    color: 'var(--color-cream)',
+                                    fontFamily: 'var(--font-body)',
+                                }}
+                                onFocus={e => e.target.style.border = '1px solid rgba(192, 88, 0, 0.9)'}
+                                onBlur={e => e.target.style.border = '1px solid rgba(192, 88, 0, 0.4)'}
+                                placeholder="••••••••"
+                            />
+                        </div>
+
+                        <button
+                            type="submit"
+                            disabled={loginMutation.isPending}
+                            className="w-full font-semibold py-3 px-4 rounded-xl shadow-lg transform transition-all active:scale-95 disabled:opacity-60 disabled:cursor-not-allowed"
                             style={{
-                                background: 'rgba(28, 15, 5, 0.8)',
-                                border: '1px solid rgba(192, 88, 0, 0.4)',
+                                background: 'linear-gradient(135deg, var(--color-primary-dark), var(--color-primary))',
                                 color: 'var(--color-cream)',
                                 fontFamily: 'var(--font-body)',
                             }}
-                            onFocus={e => e.target.style.border = '1px solid rgba(192, 88, 0, 0.9)'}
-                            onBlur={e => e.target.style.border = '1px solid rgba(192, 88, 0, 0.4)'}
-                            placeholder={adminMode ? "admin@abhivyaktifest.in" : "BT22CSE001"}
-                        />
-                    </div>
-
-                    <div>
-                        <label className="block text-sm font-medium mb-2" style={{ color: 'var(--color-cream-muted)' }}>
-                            Password
-                        </label>
-                        <input
-                            type="password"
-                            value={password}
-                            onChange={(e) => setPassword(e.target.value)}
-                            className="w-full rounded-xl px-4 py-3 focus:outline-none transition-all"
-                            style={{
-                                background: 'rgba(28, 15, 5, 0.8)',
-                                border: '1px solid rgba(192, 88, 0, 0.4)',
-                                color: 'var(--color-cream)',
-                                fontFamily: 'var(--font-body)',
+                        >
+                            {loginMutation.isPending ? 'Authenticating...' : 'Sign In'}
+                        </button>
+                    </form>
+                ) : (
+                    <div className="flex flex-col items-center justify-center py-6">
+                        <GoogleLogin
+                            onSuccess={credentialResponse => {
+                                setErrorMsg('');
+                                googleMutation.mutate(credentialResponse.credential);
                             }}
-                            onFocus={e => e.target.style.border = '1px solid rgba(192, 88, 0, 0.9)'}
-                            onBlur={e => e.target.style.border = '1px solid rgba(192, 88, 0, 0.4)'}
-                            placeholder="••••••••"
+                            onError={() => {
+                                setErrorMsg('Google Sign-In popup was closed or failed.');
+                            }}
+                            useOneTap
+                            theme="filled_black"
+                            shape="pill"
+                            size="large"
+                            text="continue_with"
                         />
+                        {googleMutation.isPending && (
+                            <p className="mt-6 text-sm text-center animate-pulse" style={{ color: 'var(--color-cream-muted)', fontFamily: 'var(--font-body)' }}>
+                                Authenticating with Server...
+                            </p>
+                        )}
                     </div>
-
-                    <button
-                        type="submit"
-                        disabled={loginMutation.isPending}
-                        className="w-full font-semibold py-3 px-4 rounded-xl shadow-lg transform transition-all active:scale-95 disabled:opacity-60 disabled:cursor-not-allowed"
-                        style={{
-                            background: 'linear-gradient(135deg, var(--color-primary-dark), var(--color-primary))',
-                            color: 'var(--color-cream)',
-                            fontFamily: 'var(--font-body)',
-                        }}
-                    >
-                        {loginMutation.isPending ? 'Authenticating...' : 'Sign In'}
-                    </button>
-                </form>
+                )}
 
                 <div className="mt-6 text-center text-sm" style={{ color: 'var(--color-cream-muted)', fontFamily: 'var(--font-body)' }}>
                     {!adminMode ? (
                         <>
-                            Don't have an account?{' '}
-                            <Link to="/signup" className="underline inline-block" style={{ color: 'var(--color-primary)' }}>
-                                Sign Up
-                            </Link>
-                            <br />
-                            <Link to="/admin/login" className="underline mt-2 inline-block" style={{ color: 'var(--color-primary)' }}>
+                            <Link to="/admin/login" className="underline mt-2 inline-block hover:opacity-80 transition-opacity" style={{ color: 'var(--color-primary)' }}>
                                 Go to Admin Login
                             </Link>
                         </>

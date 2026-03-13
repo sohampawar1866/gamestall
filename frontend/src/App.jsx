@@ -1,9 +1,9 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { useAuth } from './store/useAuth';
+import { GoogleOAuthProvider } from '@react-oauth/google';
 
 // Pages
 import LoginPage from './pages/LoginPage';
-import SignupPage from './pages/SignupPage';
 import HomePage from './pages/HomePage';
 import StallPage from './pages/StallPage';
 import ReceiptPage from './pages/ReceiptPage';
@@ -22,23 +22,23 @@ const AdminRoute = ({ children }) => {
 
 function App() {
   return (
-    <BrowserRouter>
-      <div className="min-h-screen text-white flex flex-col items-center">
-        <Routes>
-          <Route path="/login" element={<LoginPage />} />
-          <Route path="/signup" element={<SignupPage />} />
-          <Route path="/admin/login" element={<LoginPage adminMode />} />
+    <GoogleOAuthProvider clientId={import.meta.env.VITE_GOOGLE_CLIENT_ID || 'your_google_client_id_here'}>
+      <BrowserRouter>
+        <div className="min-h-screen text-white flex flex-col items-center">
+          <Routes>
+            <Route path="/login" element={<LoginPage />} />
+            <Route path="/admin/login" element={<LoginPage adminMode />} />
 
-          {/* Unimplemented pages mapped to dummy divs for now */}
-          <Route path="/" element={<ProtectedRoute><HomePage /></ProtectedRoute>} />
-          <Route path="/stall/:id" element={<ProtectedRoute><StallPage /></ProtectedRoute>} />
-          <Route path="/receipt" element={<ProtectedRoute><ReceiptPage /></ProtectedRoute>} />
+            <Route path="/" element={<ProtectedRoute><HomePage /></ProtectedRoute>} />
+            <Route path="/stall/:id" element={<ProtectedRoute><StallPage /></ProtectedRoute>} />
+            <Route path="/receipt" element={<ProtectedRoute><ReceiptPage /></ProtectedRoute>} />
 
-          <Route path="/admin" element={<AdminRoute><AdminDashboard /></AdminRoute>} />
-        </Routes>
-      </div>
-    </BrowserRouter>
-  )
+            <Route path="/admin" element={<AdminRoute><AdminDashboard /></AdminRoute>} />
+          </Routes>
+        </div>
+      </BrowserRouter>
+    </GoogleOAuthProvider>
+  );
 }
 
-export default App
+export default App;
