@@ -7,8 +7,8 @@ export default function Navbar() {
     const navigate = useNavigate();
 
     const handleLogout = async () => {
-        try { await api.post('/auth/logout'); } catch (e) { console.error(e); }
-        finally { logout(); navigate('/login'); }
+        logout();
+        navigate('/login');
     };
 
     return (
