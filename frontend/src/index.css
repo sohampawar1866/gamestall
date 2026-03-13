@@ -1,24 +1,26 @@
+/* Fonts must be imported FIRST before @import "tailwindcss" (PostCSS requirement) */
+@import url('https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,400&family=Alfa+Slab+One&display=swap');
 @import "tailwindcss";
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+
+/*
+ * FONT USAGE GUIDE:
+ *  --font-circus  (Alfa Slab One)  → Decorative headings, brand name, stall/game titles
+ *  --font-body    (Poppins)        → Everything formal: labels, body text, buttons, tables
+ */
 
 :root {
+  --font-circus: 'Alfa Slab One', serif;
+  --font-body: 'Poppins', system-ui, -apple-system, sans-serif;
+
   /* Chocolate Truffle Palette */
   --color-primary: #C05800;
-  /* Caramel — main accent */
   --color-primary-dark: #713600;
-  /* Rich Brown — dark accent */
+  --color-primary-light: #E07020;
   --color-bg-deep: #1C0F05;
-  /* Deepest chocolate background */
   --color-bg-dark: #38240D;
-  /* Dark chocolate background */
   --color-bg-card: #4A2E10;
-  /* Card surface */
   --color-cream: #FDFBD4;
-  /* Cream — main text */
   --color-cream-muted: #C9C5A0;
-  /* Muted cream — secondary text */
-  --color-highlight: #E07020;
-  /* A warm burnt orange for hover/highlights */
 }
 
 /* ===== Base ===== */
@@ -35,24 +37,31 @@ html {
 body {
   background-color: var(--color-bg-deep);
   color: var(--color-cream);
-  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  font-family: var(--font-body);
   margin: 0;
   overflow-x: hidden;
   min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
 }
 
-/* Rich radial background glow for depth */
+/* Radial warm background glow */
 body::before {
   content: '';
   position: fixed;
-  top: -20%;
+  top: -15%;
   left: 50%;
   transform: translateX(-50%);
-  width: 80vw;
-  height: 80vw;
-  background: radial-gradient(circle, rgba(113, 54, 0, 0.18) 0%, transparent 70%);
+  width: 90vw;
+  height: 90vw;
+  background: radial-gradient(circle, rgba(113, 54, 0, 0.15) 0%, transparent 70%);
   pointer-events: none;
   z-index: 0;
+}
+
+/* ===== Circus Font Utility ===== */
+.font-circus {
+  font-family: var(--font-circus);
+  letter-spacing: 0.02em;
 }
 
 /* ===== Glass Panel ===== */
@@ -61,12 +70,12 @@ body::before {
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
   border: 1px solid rgba(192, 88, 0, 0.25);
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
 }
 
 /* ===== Gradient Text ===== */
 .text-gradient {
-  background: linear-gradient(90deg, #C05800, #E07020, #FDFBD4);
+  background: linear-gradient(100deg, #FDFBD4 0%, #E07020 45%, #C05800 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -76,7 +85,7 @@ body::before {
 @keyframes fadeIn {
   from {
     opacity: 0;
-    transform: translateY(12px);
+    transform: translateY(14px);
   }
 
   to {
@@ -89,10 +98,26 @@ body::before {
   animation: fadeIn 0.4s ease-out both;
 }
 
-/* ===== Scrollbar ===== */
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.animate-shimmer {
+  background: linear-gradient(90deg, rgba(192, 88, 0, 0.04) 0%, rgba(192, 88, 0, 0.15) 50%, rgba(192, 88, 0, 0.04) 100%);
+  background-size: 200% auto;
+  animation: shimmer 2.5s linear infinite;
+}
+
+/* ===== Custom Scrollbar ===== */
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 5px;
+  height: 5px;
 }
 
 ::-webkit-scrollbar-track {
@@ -101,7 +126,7 @@ body::before {
 
 ::-webkit-scrollbar-thumb {
   background: var(--color-primary-dark);
-  border-radius: 3px;
+  border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {

@@ -96,7 +96,7 @@ export default function PaymentModal({ tier, game, onClose }) {
                 )}
 
                 <div className="text-center mb-6">
-                    <h2 className="text-2xl font-bold mb-2" style={{ color: 'var(--color-cream)' }}>Confirm Payment</h2>
+                    <h2 className="font-circus text-2xl mb-2" style={{ color: 'var(--color-cream)' }}>Confirm Payment</h2>
                     <p className="font-medium" style={{ color: 'var(--color-primary)' }}>{game.name}</p>
                 </div>
 

@@ -8,9 +8,14 @@ export default function HomePage() {
             <Navbar />
 
             <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8">
-                <div className="mb-8">
-                    <h1 className="text-4xl font-bold text-white mb-2">Welcome to the Fest</h1>
-                    <p className="text-gray-400">Play games to win points for your house!</p>
+                <div className="mb-10">
+                    {/* Circus-style decorative welcome heading */}
+                    <h1 className="font-circus text-5xl md:text-6xl text-gradient mb-3">
+                        Welcome to the Fest!
+                    </h1>
+                    <p style={{ color: 'var(--color-cream-muted)', fontFamily: 'var(--font-body)' }}>
+                        Play games at the stalls and win house points! 🎪
+                    </p>
                 </div>
 
                 <HouseLeaderboard />

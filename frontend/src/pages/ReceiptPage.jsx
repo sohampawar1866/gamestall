@@ -24,7 +24,7 @@ export default function ReceiptPage() {
                         </svg>
                     </div>
 
-                    <h1 className="text-3xl md:text-4xl font-black mb-2 relative z-10" style={{ color: 'var(--color-cream)' }}>Payment Successful!</h1>
+                    <h1 className="font-circus text-3xl md:text-4xl font-black mb-2 relative z-10" style={{ color: 'var(--color-cream)' }}>Payment Successful!</h1>
                     <p className="font-medium mb-10 relative z-10" style={{ color: '#4ade80' }}>Your transaction has been confirmed.</p>
 
                     <div className="rounded-2xl p-6 md:p-8 text-left max-w-md mx-auto relative z-10" style={{ background: 'rgba(28,15,5,0.7)' }}>

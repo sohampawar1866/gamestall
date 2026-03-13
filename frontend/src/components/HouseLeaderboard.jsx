@@ -1,11 +1,11 @@
 import { useQuery } from '@tanstack/react-query';
 import api from '../utils/api';
 
-const HOUSE_COLORS = [
-    { bg: 'rgba(37,99,235,0.25)', border: 'rgba(96,165,250,0.5)' },  // Blue — Agni (recolored)
-    { bg: 'rgba(185,28,28,0.25)', border: 'rgba(248,113,113,0.5)' },  // Red — Vayu
-    { bg: 'rgba(21,128,61,0.25)', border: 'rgba(74,222,128,0.5)' },  // Green — Jal
-    { bg: 'rgba(161,98,7,0.25)', border: 'rgba(250,204,21,0.5)' },  // Amber — Prithvi
+const HOUSE_STYLES = [
+    { bg: 'rgba(37,99,235,0.2)', border: 'rgba(96,165,250,0.45)', pointColor: '#93c5fd' },
+    { bg: 'rgba(185,28,28,0.2)', border: 'rgba(248,113,113,0.45)', pointColor: '#fca5a5' },
+    { bg: 'rgba(21,128,61,0.2)', border: 'rgba(74,222,128,0.45)', pointColor: '#86efac' },
+    { bg: 'rgba(161,98,7,0.2)', border: 'rgba(250,204,21,0.45)', pointColor: '#fde047' },
 ];
 const HOUSE_NAMES = ['Agni', 'Vayu', 'Jal', 'Prithvi'];
 
@@ -19,36 +19,45 @@ export default function HouseLeaderboard() {
         refetchInterval: 10000,
     });
 
-    if (isLoading) return <div className="animate-pulse h-32 glass-panel rounded-xl"></div>;
+    if (isLoading) return (
+        <div className="animate-pulse h-36 glass-panel rounded-2xl mb-10 animate-shimmer"></div>
+    );
 
     return (
-        <div className="glass-panel p-6 rounded-2xl mb-10" style={{ borderColor: 'rgba(192,88,0,0.3)' }}>
-            <h2 className="text-2xl font-bold mb-6 flex items-center gap-2">
-                <span className="text-gradient">🏆 House Standings</span>
+        <div className="glass-panel p-6 rounded-2xl mb-10">
+            {/* Circus-style section heading */}
+            <h2 className="font-circus text-2xl text-gradient flex items-center gap-2 mb-6">
+                🏆 House Standings
             </h2>
 
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                 {leaderboard?.map((house, idx) => {
-                    const rank = idx + 1;
                     const ci = typeof house.house === 'number' ? house.house % 4 : idx % 4;
-                    const colors = HOUSE_COLORS[ci];
+                    const style = HOUSE_STYLES[ci];
+                    const rank = idx + 1;
                     return (
                         <div
                             key={house.house}
                             className="relative overflow-hidden p-4 rounded-xl backdrop-blur-sm transform hover:scale-105 transition-transform"
-                            style={{ background: colors.bg, border: `1px solid ${colors.border}` }}
+                            style={{ background: style.bg, border: `1px solid ${style.border}` }}
                         >
-                            <div className="text-xs font-bold uppercase tracking-wider mb-1 opacity-70" style={{ color: 'var(--color-cream)' }}>
+                            {/* Rank badge */}
+                            <div className="text-xs font-semibold uppercase tracking-widest mb-1"
+                                style={{ color: 'var(--color-cream-muted)' }}>
                                 Rank {rank}
                             </div>
-                            <div className="text-lg font-bold mb-2" style={{ color: 'var(--color-cream)' }}>
+                            {/* House name — circus font */}
+                            <div className="font-circus text-lg mb-2" style={{ color: 'var(--color-cream)' }}>
                                 {HOUSE_NAMES[ci] || `House ${house.house}`}
                             </div>
-                            <div className="text-3xl font-black" style={{ color: 'var(--color-cream)' }}>
-                                {house.total_points?.toLocaleString() || 0}{' '}
-                                <span className="text-sm font-normal opacity-60">pts</span>
+                            {/* Points in Poppins */}
+                            <div className="text-3xl font-black" style={{ color: style.pointColor }}>
+                                {(house.total_points || 0).toLocaleString()}
+                                <span className="text-sm font-normal ml-1" style={{ color: 'var(--color-cream-muted)' }}>pts</span>
                             </div>
-                            <div className="absolute -bottom-4 -right-4 text-6xl opacity-10 font-black" style={{ color: 'var(--color-cream)' }}>
+                            {/* Decorative rank watermark */}
+                            <div className="absolute -bottom-3 -right-2 text-7xl font-black opacity-[0.06]"
+                                style={{ color: 'var(--color-cream)' }}>
                                 {rank}
                             </div>
                         </div>

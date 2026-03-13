@@ -37,7 +37,7 @@ export default function AdminDashboard() {
             <Navbar />
 
             <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8">
-                <h1 className="text-3xl font-bold mb-8" style={{ color: 'var(--color-cream)' }}>Admin Dashboard</h1>
+                <h1 className="font-circus text-3xl mb-8" style={{ color: 'var(--color-cream)' }}>Admin Dashboard</h1>
 
                 {/* Tabs */}
                 <div className="flex space-x-2 mb-8 pb-2" style={{ borderBottom: '1px solid rgba(192,88,0,0.3)' }}>

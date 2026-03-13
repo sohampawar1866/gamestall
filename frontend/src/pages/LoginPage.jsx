@@ -47,14 +47,16 @@ export default function LoginPage({ adminMode = false }) {
         <div className="w-full flex justify-center items-center min-h-[90vh]">
             <div className="glass-panel p-8 rounded-2xl w-full max-w-md animate-fade-in mx-4">
                 <div className="text-center mb-8">
-                    <h1 className="text-4xl font-bold text-gradient mb-2">Abhivyakti</h1>
-                    <p style={{ color: 'var(--color-cream-muted)' }}>
+                    {/* Circus-style brand heading */}
+                    <h1 className="font-circus text-5xl text-gradient mb-2">Abhivyakti</h1>
+                    {/* Formal subtitle */}
+                    <p style={{ fontFamily: 'var(--font-body)', color: 'var(--color-cream-muted)', fontSize: '0.95rem' }}>
                         {adminMode ? 'Game Stalls Admin Login' : 'Student Login to Play'}
                     </p>
                 </div>
 
                 {errorMsg && (
-                    <div className="bg-red-900/30 border border-red-500 text-red-200 p-3 rounded-lg mb-6 text-sm">
+                    <div className="p-3 rounded-lg mb-6 text-sm" style={{ background: 'rgba(220,38,38,0.15)', border: '1px solid rgba(220,38,38,0.5)', color: '#fca5a5' }}>
                         {errorMsg}
                     </div>
                 )}
@@ -68,12 +70,15 @@ export default function LoginPage({ adminMode = false }) {
                             type={adminMode ? "email" : "text"}
                             value={identifier}
                             onChange={(e) => setIdentifier(adminMode ? e.target.value : e.target.value.toUpperCase())}
-                            className="w-full rounded-xl px-4 py-3 focus:outline-none transition-colors"
+                            className="w-full rounded-xl px-4 py-3 focus:outline-none transition-all"
                             style={{
-                                background: 'rgba(28, 15, 5, 0.7)',
+                                background: 'rgba(28, 15, 5, 0.8)',
                                 border: '1px solid rgba(192, 88, 0, 0.4)',
                                 color: 'var(--color-cream)',
+                                fontFamily: 'var(--font-body)',
                             }}
+                            onFocus={e => e.target.style.border = '1px solid rgba(192, 88, 0, 0.9)'}
+                            onBlur={e => e.target.style.border = '1px solid rgba(192, 88, 0, 0.4)'}
                             placeholder={adminMode ? "admin@abhivyaktifest.in" : "BT22CSE001"}
                         />
                     </div>
@@ -86,12 +91,15 @@ export default function LoginPage({ adminMode = false }) {
                             type="password"
                             value={password}
                             onChange={(e) => setPassword(e.target.value)}
-                            className="w-full rounded-xl px-4 py-3 focus:outline-none transition-colors"
+                            className="w-full rounded-xl px-4 py-3 focus:outline-none transition-all"
                             style={{
-                                background: 'rgba(28, 15, 5, 0.7)',
+                                background: 'rgba(28, 15, 5, 0.8)',
                                 border: '1px solid rgba(192, 88, 0, 0.4)',
                                 color: 'var(--color-cream)',
+                                fontFamily: 'var(--font-body)',
                             }}
+                            onFocus={e => e.target.style.border = '1px solid rgba(192, 88, 0, 0.9)'}
+                            onBlur={e => e.target.style.border = '1px solid rgba(192, 88, 0, 0.4)'}
                             placeholder="••••••••"
                         />
                     </div>
@@ -99,26 +107,32 @@ export default function LoginPage({ adminMode = false }) {
                     <button
                         type="submit"
                         disabled={loginMutation.isPending}
-                        className="w-full font-bold py-3 px-4 rounded-xl shadow-lg transform transition-all active:scale-95 disabled:opacity-70 disabled:cursor-not-allowed"
-                        style={{ background: 'linear-gradient(135deg, #713600, #C05800)', color: 'var(--color-cream)' }}
+                        className="w-full font-semibold py-3 px-4 rounded-xl shadow-lg transform transition-all active:scale-95 disabled:opacity-60 disabled:cursor-not-allowed"
+                        style={{
+                            background: 'linear-gradient(135deg, var(--color-primary-dark), var(--color-primary))',
+                            color: 'var(--color-cream)',
+                            fontFamily: 'var(--font-body)',
+                        }}
                     >
                         {loginMutation.isPending ? 'Authenticating...' : 'Sign In'}
                     </button>
                 </form>
 
-                {!adminMode ? (
-                    <p className="mt-6 text-center text-sm" style={{ color: 'var(--color-cream-muted)' }}>
-                        Use your main Abhivyakti website account to login.
-                        <br />
-                        <Link to="/admin/login" className="underline mt-2 inline-block" style={{ color: 'var(--color-primary)' }}>
-                            Go to Admin Login
+                <div className="mt-6 text-center text-sm" style={{ color: 'var(--color-cream-muted)', fontFamily: 'var(--font-body)' }}>
+                    {!adminMode ? (
+                        <>
+                            Use your main Abhivyakti website account to login.
+                            <br />
+                            <Link to="/admin/login" className="underline mt-2 inline-block" style={{ color: 'var(--color-primary)' }}>
+                                Go to Admin Login
+                            </Link>
+                        </>
+                    ) : (
+                        <Link to="/login" className="underline" style={{ color: 'var(--color-primary)' }}>
+                            ← Back to Student Login
                         </Link>
-                    </p>
-                ) : (
-                    <p className="mt-6 text-center text-sm">
-                        <Link to="/login" className="underline" style={{ color: 'var(--color-primary)' }}>Back to Student Login</Link>
-                    </p>
-                )}
+                    )}
+                </div>
             </div>
         </div>
     );
