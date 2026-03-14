@@ -110,6 +110,22 @@ CREATE TABLE house_points (
 INSERT INTO house_points (house, total_points) VALUES (0,0),(1,0),(2,0),(3,0);
 
 -- ============================================================
+-- HOUSE CONFIG (Names and emojis)
+-- ============================================================
+CREATE TABLE house_config (
+  house_index   INTEGER PRIMARY KEY CHECK (house_index >= 0 AND house_index <= 3),
+  name          TEXT NOT NULL,
+  emoji         TEXT,
+  updated_at    TIMESTAMPTZ DEFAULT now()
+);
+-- Seed initial rows
+INSERT INTO house_config (house_index, name, emoji) VALUES 
+  (0, 'Phoenix', '🔥'),
+  (1, 'Pegasus', '🦅'),
+  (2, 'Griffin', '🦁'),
+  (3, 'Dragon', '🐉');
+
+-- ============================================================
 -- ADMINS (separate from student auth)
 -- ============================================================
 CREATE TABLE admins (
@@ -117,7 +133,7 @@ CREATE TABLE admins (
   email         TEXT UNIQUE NOT NULL,
   password_hash TEXT NOT NULL,
   role          TEXT NOT NULL DEFAULT 'admin' CHECK (role IN ('admin', 'superadmin', 'stall_owner')),
-  stall_id      UUID REFERENCES stalls(id), -- Only populated if role is 'stall_owner'
+  stall_id      UUID REFERENCES stalls(id) ON DELETE CASCADE, -- Only populated if role is 'stall_owner'
   created_at    TIMESTAMPTZ DEFAULT now()
 );
 

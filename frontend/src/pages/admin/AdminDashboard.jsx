@@ -145,6 +145,15 @@ export default function AdminDashboard() {
         onError: (err) => setSetupMsg({ type: 'error', text: err.response?.data?.error || 'Failed to delete stall.' }),
     });
 
+    const toggleStallMutation = useMutation({
+        mutationFn: async ({ stallId, currentStatus }) => {
+            const { data } = await api.put(`/admin/stalls/${stallId}`, { is_active: !currentStatus });
+            return data;
+        },
+        onSuccess: () => queryClient.invalidateQueries(['admin-stalls']),
+        onError: (err) => setSetupMsg({ type: 'error', text: err.response?.data?.error || 'Failed to update stall status.' }),
+    });
+
     // Delete admin mutation (superadmin only)
     const deleteAdminMutation = useMutation({
         mutationFn: async (adminId) => {
@@ -197,6 +206,120 @@ export default function AdminDashboard() {
         if (!confirm(`Delete account for "${email}"? They will lose access immediately.`)) return;
         setSetupMsg(null);
         deleteAdminMutation.mutate(adminId);
+    };
+
+    // --- GAMES MANAGEMENT (Admin/Superadmin only) ---
+    const [gameForm, setGameForm] = useState({ stall_id: '', name: '', description: '', image_url: '' });
+
+    const createGameMutation = useMutation({
+        mutationFn: async (body) => {
+            const { data } = await api.post('/admin/games', body);
+            return data;
+        },
+        onSuccess: (data) => {
+            setSetupMsg({ type: 'success', text: `Game "${data.name}" created successfully!` });
+            setGameForm({ stall_id: '', name: '', description: '', image_url: '' });
+            queryClient.invalidateQueries(['admin-stalls']);
+        },
+        onError: (err) => setSetupMsg({ type: 'error', text: err.response?.data?.error || 'Failed to create game.' }),
+    });
+
+    const toggleGameMutation = useMutation({
+        mutationFn: async ({ gameId, currentStatus }) => {
+            const { data } = await api.put(`/admin/games/${gameId}`, { is_active: !currentStatus });
+            return data;
+        },
+        onSuccess: () => queryClient.invalidateQueries(['admin-stalls']),
+        onError: (err) => setSetupMsg({ type: 'error', text: err.response?.data?.error || 'Failed to update game status.' }),
+    });
+
+    const deleteGameMutation = useMutation({
+        mutationFn: async (gameId) => {
+            const { data } = await api.delete(`/admin/games/${gameId}`);
+            return data;
+        },
+        onSuccess: () => {
+            setSetupMsg({ type: 'success', text: 'Game deleted.' });
+            queryClient.invalidateQueries(['admin-stalls']);
+        },
+        onError: (err) => setSetupMsg({ type: 'error', text: err.response?.data?.error || 'Failed to delete game.' }),
+    });
+
+    const handleCreateGame = (e) => {
+        e.preventDefault();
+        setSetupMsg(null);
+        const body = { ...gameForm };
+        if (!body.description) delete body.description;
+        if (!body.image_url) delete body.image_url;
+        createGameMutation.mutate(body);
+    };
+
+    const handleDeleteGame = (gameId, gameName) => {
+        if (!confirm(`Delete game "${gameName}"? This permanently removes it.`)) return;
+        setSetupMsg(null);
+        deleteGameMutation.mutate(gameId);
+    };
+
+    // --- TIERS MANAGEMENT (Admin/Superadmin only) ---
+    const [tierForm, setTierForm] = useState({ stall_id: '', game_id: '', name: '', tries: '', price_inr: '', description: '' });
+
+    // Derive available games based on selected stall in the Tier form
+    const availableGamesForTier =
+        tierForm.stall_id && stallsList
+            ? stallsList.find((s) => s.id === tierForm.stall_id)?.games || []
+            : [];
+
+    const createTierMutation = useMutation({
+        mutationFn: async (body) => {
+            const { data } = await api.post('/admin/tiers', body);
+            return data;
+        },
+        onSuccess: (data) => {
+            setSetupMsg({ type: 'success', text: `Tier "${data.name}" created successfully!` });
+            setTierForm(prev => ({ ...prev, name: '', tries: '', price_inr: '', description: '' }));
+            queryClient.invalidateQueries(['admin-stalls']);
+        },
+        onError: (err) => setSetupMsg({ type: 'error', text: err.response?.data?.error || 'Failed to create tier.' }),
+    });
+
+    const toggleTierMutation = useMutation({
+        mutationFn: async ({ tierId, currentStatus }) => {
+            const { data } = await api.put(`/admin/tiers/${tierId}`, { is_active: !currentStatus });
+            return data;
+        },
+        onSuccess: () => queryClient.invalidateQueries(['admin-stalls']),
+        onError: (err) => setSetupMsg({ type: 'error', text: err.response?.data?.error || 'Failed to update tier status.' }),
+    });
+
+    const deleteTierMutation = useMutation({
+        mutationFn: async (tierId) => {
+            const { data } = await api.delete(`/admin/tiers/${tierId}`);
+            return data;
+        },
+        onSuccess: () => {
+            setSetupMsg({ type: 'success', text: 'Tier deleted.' });
+            queryClient.invalidateQueries(['admin-stalls']);
+        },
+        onError: (err) => setSetupMsg({ type: 'error', text: err.response?.data?.error || 'Failed to delete tier.' }),
+    });
+
+    const handleCreateTier = (e) => {
+        e.preventDefault();
+        setSetupMsg(null);
+        const body = {
+            game_id: tierForm.game_id,
+            name: tierForm.name,
+            tries: parseInt(tierForm.tries, 10),
+            price_paise: parseInt(tierForm.price_inr, 10) * 100,
+        };
+        if (tierForm.description) body.description = tierForm.description;
+        createTierMutation.mutate(body);
+    };
+
+    const handleDeleteTier = (tierId, tierName) => {
+        if (!confirm(`Delete tier "${tierName}"? This permanently removes it.`)) return;
+        setSetupMsg(null);
+        deleteTierMutation.mutate(tierId);
     };
 
     // House config query (loaded once when entering Setup tab)
@@ -455,7 +578,207 @@ export default function AdminDashboard() {
                             </form>
                         </div>
 
-                        {/* Section 2: Create Stall Owner Account */}
+                        {/* Section 2.1: Manage Games */}
+                        <div className="glass-panel p-6 rounded-2xl" style={{ border: '1px solid rgba(56,189,248,0.25)' }}>
+                            <h2 className="font-circus text-2xl mb-1" style={{ color: 'var(--color-cream)' }}>🎯 Manage Games</h2>
+                            <p className="text-sm mb-6" style={{ color: 'var(--color-cream-muted)' }}>
+                                Create new games for a stall. Games contain playable tiers.
+                            </p>
+
+                            {loadingStalls ? (
+                                <div style={{ color: 'var(--color-cream-muted)' }}>Loading...</div>
+                            ) : !stallsList?.length ? (
+                                <div className="p-4 rounded-xl text-sm" style={{ background: 'rgba(234,179,8,0.1)', border: '1px solid rgba(234,179,8,0.3)', color: '#facc15' }}>
+                                    ⚠️ Create a stall first.
+                                </div>
+                            ) : (
+                                <form onSubmit={handleCreateGame} className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
+                                    <div className="md:col-span-2">
+                                        <label className="block text-sm font-medium mb-1" style={{ color: 'var(--color-cream-muted)' }}>
+                                            Select Stall <span style={{ color: '#f87171' }}>*</span>
+                                        </label>
+                                        <select
+                                            value={gameForm.stall_id}
+                                            onChange={e => setGameForm(s => ({ ...s, stall_id: e.target.value }))}
+                                            required
+                                            className="w-full rounded-xl px-4 py-3 focus:outline-none transition-all"
+                                            style={{
+                                                background: 'rgba(28,15,5,0.8)',
+                                                border: '1px solid rgba(56,189,248,0.4)',
+                                                color: gameForm.stall_id ? 'var(--color-cream)' : 'var(--color-cream-muted)',
+                                            }}
+                                        >
+                                            <option value="">-- Select Stall --</option>
+                                            {stallsList.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
+                                        </select>
+                                    </div>
+                                    <InputField label="Game Name" value={gameForm.name} onChange={e => setGameForm(s => ({ ...s, name: e.target.value }))} placeholder="e.g. Balloon Dart" required />
+                                    <InputField label="Image URL (optional)" value={gameForm.image_url} onChange={e => setGameForm(s => ({ ...s, image_url: e.target.value }))} placeholder="https://..." />
+                                    <div className="md:col-span-2">
+                                        <InputField label="Description (optional)" value={gameForm.description} onChange={e => setGameForm(s => ({ ...s, description: e.target.value }))} placeholder="Game rules..." />
+                                    </div>
+                                    <div className="md:col-span-2 flex justify-end">
+                                        <button
+                                            type="submit"
+                                            disabled={createGameMutation.isPending}
+                                            className="px-8 py-3 rounded-xl font-semibold transition-all disabled:opacity-60 disabled:cursor-not-allowed"
+                                            style={{ background: 'rgba(56,189,248,0.15)', border: '1px solid rgba(56,189,248,0.4)', color: '#38bdf8' }}
+                                        >
+                                            {createGameMutation.isPending ? 'Creating...' : 'Create Game'}
+                                        </button>
+                                    </div>
+                                </form>
+                            )}
+
+                            {/* List Games */}
+                            <div className="space-y-4">
+                                <h3 className="font-bold text-lg" style={{ color: 'var(--color-cream)' }}>Existing Games</h3>
+                                {stallsList?.map(stall => stall.games?.length > 0 && (
+                                    <div key={stall.id} className="mb-4">
+                                        <div className="text-xs font-bold uppercase tracking-wider mb-2" style={{ color: 'var(--color-primary)' }}>{stall.name}</div>
+                                        <div className="space-y-2">
+                                            {stall.games.map(g => (
+                                                <div key={g.id} className="flex flex-col sm:flex-row sm:items-center justify-between p-3 rounded-xl"
+                                                    style={{ background: 'rgba(28,15,5,0.4)', border: '1px solid rgba(56,189,248,0.15)' }}>
+                                                    <div>
+                                                        <div className="font-semibold" style={{ color: 'var(--color-cream)' }}>{g.name}</div>
+                                                        <div className="text-[10px] font-mono mt-0.5" style={{ color: 'var(--color-cream-muted)' }}>{g.id}</div>
+                                                    </div>
+                                                    <div className="flex items-center gap-3 mt-3 sm:mt-0">
+                                                        <button
+                                                            onClick={() => toggleGameMutation.mutate({ gameId: g.id, currentStatus: g.is_active !== false })}
+                                                            disabled={toggleGameMutation.isPending}
+                                                            className="text-xs px-2 py-1 rounded font-medium transition-colors disabled:opacity-50"
+                                                            style={{
+                                                                background: g.is_active !== false ? 'rgba(34,197,94,0.15)' : 'rgba(234,179,8,0.15)',
+                                                                color: g.is_active !== false ? '#4ade80' : '#facc15',
+                                                                border: `1px solid ${g.is_active !== false ? 'rgba(34,197,94,0.3)' : 'rgba(234,179,8,0.3)'}`
+                                                            }}>
+                                                            {g.is_active !== false ? 'Active' : 'Inactive'}
+                                                        </button>
+                                                        {isSuperAdmin && (
+                                                            <button
+                                                                onClick={() => handleDeleteGame(g.id, g.name)}
+                                                                disabled={deleteGameMutation.isPending}
+                                                                className="px-3 py-1 rounded-lg text-xs font-bold transition-colors disabled:opacity-50"
+                                                                style={{ background: 'rgba(239,68,68,0.15)', border: '1px solid rgba(239,68,68,0.4)', color: '#f87171' }}
+                                                            >
+                                                                Delete
+                                                            </button>
+                                                        )}
+                                                    </div>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+
+                        {/* Section 2.2: Manage Tiers */}
+                        <div className="glass-panel p-6 rounded-2xl" style={{ border: '1px solid rgba(236,72,153,0.25)' }}>
+                            <h2 className="font-circus text-2xl mb-1" style={{ color: 'var(--color-cream)' }}>🎟️ Manage Tiers</h2>
+                            <p className="text-sm mb-6" style={{ color: 'var(--color-cream-muted)' }}>
+                                Add pricing tiers to your games.
+                            </p>
+
+                            {loadingStalls ? (
+                                <div style={{ color: 'var(--color-cream-muted)' }}>Loading...</div>
+                            ) : !stallsList?.some(s => s.games?.length > 0) ? (
+                                <div className="p-4 rounded-xl text-sm" style={{ background: 'rgba(234,179,8,0.1)', border: '1px solid rgba(234,179,8,0.3)', color: '#facc15' }}>
+                                    ⚠️ Create a game first.
+                                </div>
+                            ) : (
+                                <form onSubmit={handleCreateTier} className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
+                                    <div className="md:col-span-1">
+                                        <label className="block text-sm font-medium mb-1" style={{ color: 'var(--color-cream-muted)' }}>
+                                            Select Stall <span style={{ color: '#f87171' }}>*</span>
+                                        </label>
+                                        <select
+                                            value={tierForm.stall_id}
+                                            onChange={e => setTierForm(s => ({ ...s, stall_id: e.target.value, game_id: '' }))}
+                                            required
+                                            className="w-full rounded-xl px-4 py-3 focus:outline-none transition-all"
+                                            style={{ background: 'rgba(28,15,5,0.8)', border: '1px solid rgba(236,72,153,0.4)', color: tierForm.stall_id ? 'var(--color-cream)' : 'var(--color-cream-muted)' }}
+                                        >
+                                            <option value="">-- Stall --</option>
+                                            {stallsList.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
+                                        </select>
+                                    </div>
+                                    <div className="md:col-span-1">
+                                        <label className="block text-sm font-medium mb-1" style={{ color: 'var(--color-cream-muted)' }}>
+                                            Select Game <span style={{ color: '#f87171' }}>*</span>
+                                        </label>
+                                        <select
+                                            value={tierForm.game_id}
+                                            onChange={e => setTierForm(s => ({ ...s, game_id: e.target.value }))}
+                                            required disabled={!tierForm.stall_id}
+                                            className="w-full rounded-xl px-4 py-3 focus:outline-none transition-all disabled:opacity-50"
+                                            style={{ background: 'rgba(28,15,5,0.8)', border: '1px solid rgba(236,72,153,0.4)', color: tierForm.game_id ? 'var(--color-cream)' : 'var(--color-cream-muted)' }}
+                                        >
+                                            <option value="">-- Game --</option>
+                                            {availableGamesForTier.map(g => <option key={g.id} value={g.id}>{g.name}</option>)}
+                                        </select>
+                                    </div>
+                                    <InputField label="Tier Name" value={tierForm.name} onChange={e => setTierForm(s => ({ ...s, name: e.target.value }))} placeholder="e.g. Silver Pack" required />
+                                    <div className="grid grid-cols-2 gap-4 md:col-span-1">
+                                        <InputField label="Tries" type="number" value={tierForm.tries} onChange={e => setTierForm(s => ({ ...s, tries: e.target.value }))} placeholder="3" required />
+                                        <InputField label="Price (₹)" type="number" value={tierForm.price_inr} onChange={e => setTierForm(s => ({ ...s, price_inr: e.target.value }))} placeholder="50" required />
+                                    </div>
+                                    <div className="md:col-span-2 flex justify-end">
+                                        <button type="submit" disabled={createTierMutation.isPending} className="px-8 py-3 rounded-xl font-semibold transition-all disabled:opacity-60 disabled:cursor-not-allowed" style={{ background: 'rgba(236,72,153,0.15)', border: '1px solid rgba(236,72,153,0.4)', color: '#ec4899' }}>
+                                            {createTierMutation.isPending ? 'Creating...' : 'Create Tier'}
+                                        </button>
+                                    </div>
+                                </form>
+                            )}
+
+                            {/* List Tiers */}
+                            <div className="space-y-4">
+                                <h3 className="font-bold text-lg" style={{ color: 'var(--color-cream)' }}>Existing Tiers</h3>
+                                {stallsList?.map(stall => stall.games?.map(game => game.tiers?.length > 0 && (
+                                    <div key={game.id} className="mb-4">
+                                        <div className="text-xs font-bold uppercase tracking-wider mb-2" style={{ color: '#ec4899' }}>{stall.name} / {game.name}</div>
+                                        <div className="space-y-2">
+                                            {game.tiers.map(t => (
+                                                <div key={t.id} className="flex flex-col sm:flex-row sm:items-center justify-between p-3 rounded-xl"
+                                                    style={{ background: 'rgba(28,15,5,0.4)', border: '1px solid rgba(236,72,153,0.15)' }}>
+                                                    <div>
+                                                        <div className="font-semibold" style={{ color: 'var(--color-cream)' }}>{t.name} <span className="opacity-60 font-normal">({t.tries} tries, ₹{t.price_paise / 100})</span></div>
+                                                        <div className="text-[10px] font-mono mt-0.5" style={{ color: 'var(--color-cream-muted)' }}>{t.id}</div>
+                                                    </div>
+                                                    <div className="flex items-center gap-3 mt-3 sm:mt-0">
+                                                        <button
+                                                            onClick={() => toggleTierMutation.mutate({ tierId: t.id, currentStatus: t.is_active !== false })}
+                                                            disabled={toggleTierMutation.isPending}
+                                                            className="text-xs px-2 py-1 rounded font-medium transition-colors disabled:opacity-50"
+                                                            style={{
+                                                                background: t.is_active !== false ? 'rgba(34,197,94,0.15)' : 'rgba(234,179,8,0.15)',
+                                                                color: t.is_active !== false ? '#4ade80' : '#facc15',
+                                                                border: `1px solid ${t.is_active !== false ? 'rgba(34,197,94,0.3)' : 'rgba(234,179,8,0.3)'}`
+                                                            }}>
+                                                            {t.is_active !== false ? 'Active' : 'Inactive'}
+                                                        </button>
+                                                        {isSuperAdmin && (
+                                                            <button
+                                                                onClick={() => handleDeleteTier(t.id, t.name)}
+                                                                disabled={deleteTierMutation.isPending}
+                                                                className="px-3 py-1 rounded-lg text-xs font-bold transition-colors disabled:opacity-50"
+                                                                style={{ background: 'rgba(239,68,68,0.15)', border: '1px solid rgba(239,68,68,0.4)', color: '#f87171' }}
+                                                            >
+                                                                Delete
+                                                            </button>
+                                                        )}
+                                                    </div>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    </div>
+                                )))}
+                            </div>
+                        </div>
+
+                        {/* Section 2.3: Create Stall Owner Account */}
                         <div className="glass-panel p-6 rounded-2xl" style={{ border: '1px solid rgba(74,222,128,0.2)' }}>
                             <h2 className="font-circus text-2xl mb-1" style={{ color: 'var(--color-cream)' }}>🔑 Create Stall Owner Login</h2>
                             <p className="text-sm mb-6" style={{ color: 'var(--color-cream-muted)' }}>

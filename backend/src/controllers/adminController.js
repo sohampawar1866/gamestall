@@ -47,6 +47,30 @@ export const createStall = async (req, res, next) => {
     }
 };
 
+export const updateStall = async (req, res, next) => {
+    try {
+        if (req.admin.role === 'stall_owner') {
+            return res.status(403).json({ error: 'Stall owners cannot modify stalls.' });
+        }
+
+        const { stall_id } = req.params;
+        const updates = req.body; // validated by zod
+
+        const { data, error } = await supabase
+            .from('stalls')
+            .update(updates)
+            .eq('id', stall_id)
+            .select()
+            .single();
+
+        if (error) throw error;
+        clearStallCache();
+        res.json(data);
+    } catch (err) {
+        next(err);
+    }
+};
+
 export const deleteStall = async (req, res, next) => {
     try {
         if (req.admin.role !== 'superadmin') {
@@ -354,6 +378,132 @@ export const forceVerifyPayment = async (req, res, next) => {
         if (rpcError) throw rpcError;
 
         res.json({ success: true, message: 'Order manually synced from Razorpay.' });
+    } catch (err) {
+        next(err);
+    }
+};
+
+// -------------------------------------------------------------
+// GAME MANAGEMENT
+// -------------------------------------------------------------
+
+export const createGame = async (req, res, next) => {
+    try {
+        if (req.admin.role === 'stall_owner') {
+            return res.status(403).json({ error: 'Stall owners cannot create new games.' });
+        }
+        const { stall_id, name, description, image_url } = req.body;
+        const { data, error } = await supabase
+            .from('games')
+            .insert({ stall_id, name, description, image_url })
+            .select()
+            .single();
+
+        if (error) throw error;
+        clearStallCache();
+        res.status(201).json(data);
+    } catch (err) {
+        next(err);
+    }
+};
+
+export const updateGame = async (req, res, next) => {
+    try {
+        if (req.admin.role === 'stall_owner') {
+            return res.status(403).json({ error: 'Stall owners cannot modify games.' });
+        }
+        const { game_id } = req.params;
+        const updates = req.body; // already validated by zod
+
+        const { data, error } = await supabase
+            .from('games')
+            .update(updates)
+            .eq('id', game_id)
+            .select()
+            .single();
+
+        if (error) throw error;
+        clearStallCache();
+        res.json(data);
+    } catch (err) {
+        next(err);
+    }
+};
+
+export const deleteGame = async (req, res, next) => {
+    try {
+        if (req.admin.role === 'stall_owner') {
+            return res.status(403).json({ error: 'Stall owners cannot delete games.' });
+        }
+        const { game_id } = req.params;
+        const { error } = await supabase.from('games').delete().eq('id', game_id);
+
+        if (error) throw error;
+        clearStallCache();
+        res.json({ message: 'Game deleted successfully.' });
+    } catch (err) {
+        next(err);
+    }
+};
+
+// -------------------------------------------------------------
+// TIER MANAGEMENT
+// -------------------------------------------------------------
+
+export const createTier = async (req, res, next) => {
+    try {
+        if (req.admin.role === 'stall_owner') {
+            return res.status(403).json({ error: 'Stall owners cannot create new tiers.' });
+        }
+        const { game_id, name, tries, price_paise, description } = req.body;
+        const { data, error } = await supabase
+            .from('tiers')
+            .insert({ game_id, name, tries, price_paise, description })
+            .select()
+            .single();
+
+        if (error) throw error;
+        clearStallCache();
+        res.status(201).json(data);
+    } catch (err) {
+        next(err);
+    }
+};
+
+export const updateTier = async (req, res, next) => {
+    try {
+        if (req.admin.role === 'stall_owner') {
+            return res.status(403).json({ error: 'Stall owners cannot modify tiers.' });
+        }
+        const { tier_id } = req.params;
+        const updates = req.body; // validated by zod
+
+        const { data, error } = await supabase
+            .from('tiers')
+            .update(updates)
+            .eq('id', tier_id)
+            .select()
+            .single();
+
+        if (error) throw error;
+        clearStallCache();
+        res.json(data);
+    } catch (err) {
+        next(err);
+    }
+};
+
+export const deleteTier = async (req, res, next) => {
+    try {
+        if (req.admin.role === 'stall_owner') {
+            return res.status(403).json({ error: 'Stall owners cannot delete tiers.' });
+        }
+        const { tier_id } = req.params;
+        const { error } = await supabase.from('tiers').delete().eq('id', tier_id);
+
+        if (error) throw error;
+        clearStallCache();
+        res.json({ message: 'Tier deleted successfully.' });
     } catch (err) {
         next(err);
     }
