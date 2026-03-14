@@ -20,10 +20,8 @@ api.interceptors.response.use(
     (response) => response,
     (error) => {
         if (error.response?.status === 401) {
-            const url = error.config?.url || '';
-            // Don't auto-logout on the login endpoints themselves
-            const isAuthRoute = url.includes('/auth/google') || url.includes('/auth/admin/login');
-            if (!isAuthRoute) {
+            const msg = error.response?.data?.error || '';
+            if (msg === 'Session expired' || msg === 'Invalid token' || msg === 'Authentication required') {
                 useAuth.getState().logout();
                 window.dispatchEvent(new Event('auth:expired'));
             }

@@ -64,6 +64,7 @@ function App() {
               <Route path="/history" element={<ProtectedRoute><HistoryPage /></ProtectedRoute>} />
 
               <Route path="/admin" element={<RequireAdmin><AdminDashboard /></RequireAdmin>} />
+              <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
           </div>
         </BrowserRouter>
