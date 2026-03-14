@@ -43,7 +43,22 @@ export const googleLogin = async (req, res, next) => {
             if (isIIITN) {
                 student_id = email.split('@')[0].toUpperCase();
             } else {
-                student_id = 'ABID-' + Math.random().toString(36).substring(2, 8).toUpperCase();
+                // Guarantee a unique ABID by checking against the database
+                let isUnique = false;
+                while (!isUnique) {
+                    const candidate_id = 'ABID-' + Math.random().toString(36).substring(2, 8).toUpperCase();
+
+                    const { data: existingHost } = await supabase
+                        .from('students')
+                        .select('student_id')
+                        .eq('student_id', candidate_id)
+                        .maybeSingle();
+
+                    if (!existingHost) {
+                        student_id = candidate_id;
+                        isUnique = true;
+                    }
+                }
             }
 
             const house = Math.floor(Math.random() * 4); // 0, 1, 2, 3
