@@ -262,6 +262,44 @@ export const getHouseLeaderboard = async (req, res, next) => {
     }
 };
 
+export const getHouseConfig = async (req, res, next) => {
+    try {
+        const { data, error } = await supabase
+            .from('house_config')
+            .select('*')
+            .order('house_index');
+        if (error) throw error;
+        res.json(data);
+    } catch (err) {
+        next(err);
+    }
+};
+
+export const updateHouseConfig = async (req, res, next) => {
+    try {
+        if (req.admin.role !== 'superadmin') {
+            return res.status(403).json({ error: 'Only superadmins can rename houses.' });
+        }
+        // Expect houses: [{ house_index, name, emoji }]
+        const { houses } = req.body;
+        if (!Array.isArray(houses) || houses.length !== 4) {
+            return res.status(400).json({ error: 'Provide exactly 4 house entries.' });
+        }
+
+        for (const h of houses) {
+            const { error } = await supabase
+                .from('house_config')
+                .update({ name: h.name, emoji: h.emoji, updated_at: new Date().toISOString() })
+                .eq('house_index', h.house_index);
+            if (error) throw error;
+        }
+
+        res.json({ message: 'House names updated successfully.' });
+    } catch (err) {
+        next(err);
+    }
+};
+
 export const forceVerifyPayment = async (req, res, next) => {
     try {
         const { order_id } = req.params;

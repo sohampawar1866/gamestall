@@ -47,6 +47,7 @@ export default function AdminDashboard() {
     const [stallForm, setStallForm] = useState({ name: '', description: '', owner_name: '', owner_contact: '' });
     const [ownerForm, setOwnerForm] = useState({ email: '', password: '', stall_id: '' });
     const [adminForm, setAdminForm] = useState({ email: '', password: '' });
+    const [houseForm, setHouseForm] = useState(null); // null until loaded from API
     const [setupMsg, setSetupMsg] = useState(null);
 
     const forceVerifyOrder = async (orderId) => {
@@ -196,6 +197,47 @@ export default function AdminDashboard() {
         if (!confirm(`Delete account for "${email}"? They will lose access immediately.`)) return;
         setSetupMsg(null);
         deleteAdminMutation.mutate(adminId);
+    };
+
+    // House config query (loaded once when entering Setup tab)
+    const { data: houseConfigData } = useQuery({
+        queryKey: ['house-config'],
+        queryFn: async () => {
+            const { data } = await api.get('/admin/house-config');
+            return data;
+        },
+        enabled: activeTab === 'setup' && isSuperAdmin,
+        onSuccess: (data) => {
+            if (!houseForm) setHouseForm(data.map(h => ({ ...h })));
+        },
+    });
+
+    // Keep houseForm in sync when data arrives
+    if (houseConfigData && !houseForm) {
+        setHouseForm(houseConfigData.map(h => ({ ...h })));
+    }
+
+    const updateHouseMutation = useMutation({
+        mutationFn: async (houses) => {
+            const { data } = await api.put('/admin/house-config', { houses });
+            return data;
+        },
+        onSuccess: (data) => {
+            setSetupMsg({ type: 'success', text: data.message });
+            queryClient.invalidateQueries(['house-config']);
+        },
+        onError: (err) => setSetupMsg({ type: 'error', text: err.response?.data?.error || 'Failed to update houses.' }),
+    });
+
+    const handleUpdateHouses = (e) => {
+        e.preventDefault();
+        if (!houseForm) return;
+        setSetupMsg(null);
+        updateHouseMutation.mutate(houseForm.map((h, i) => ({
+            house_index: i,
+            name: h.name,
+            emoji: h.emoji,
+        })));
     };
 
     const tabs = isStallOwner ? ['transactions', 'revenue'] : ['transactions', 'revenue', 'setup'];
@@ -529,7 +571,74 @@ export default function AdminDashboard() {
                             )}
                         </div>
 
-                        {/* Section 5: Manage Admin & Stall Owner Accounts — Superadmin only */}
+                        {/* Section 5: Edit House Names — Superadmin only */}
+                        {isSuperAdmin && (
+                            <div className="glass-panel p-6 rounded-2xl" style={{ border: '1px solid rgba(250,204,21,0.25)' }}>
+                                <h2 className="font-circus text-xl mb-1" style={{ color: 'var(--color-cream)' }}>🏠 Edit House Names</h2>
+                                <p className="text-sm mb-5" style={{ color: 'var(--color-cream-muted)' }}>
+                                    Customise the names and emojis for all 4 houses. Changes appear immediately across the site.
+                                </p>
+                                {!houseForm ? (
+                                    <div style={{ color: 'var(--color-cream-muted)' }}>Loading house config...</div>
+                                ) : (
+                                    <form onSubmit={handleUpdateHouses}>
+                                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-5">
+                                            {houseForm.map((h, i) => (
+                                                <div key={i} className="flex items-center gap-3 p-4 rounded-xl"
+                                                    style={{ background: 'rgba(28,15,5,0.4)', border: '1px solid rgba(250,204,21,0.15)' }}>
+                                                    <div className="flex flex-col items-center gap-1">
+                                                        <label className="text-xs" style={{ color: 'var(--color-cream-muted)' }}>Emoji</label>
+                                                        <input
+                                                            type="text"
+                                                            value={h.emoji}
+                                                            onChange={e => setHouseForm(prev => {
+                                                                const next = [...prev];
+                                                                next[i] = { ...next[i], emoji: e.target.value };
+                                                                return next;
+                                                            })}
+                                                            maxLength={4}
+                                                            className="w-14 text-center text-2xl rounded-lg p-1 bg-transparent border"
+                                                            style={{ borderColor: 'rgba(250,204,21,0.3)', color: 'var(--color-cream)' }}
+                                                        />
+                                                    </div>
+                                                    <div className="flex-1">
+                                                        <label className="text-xs block mb-1" style={{ color: 'var(--color-cream-muted)' }}>
+                                                            House {i} Name
+                                                        </label>
+                                                        <input
+                                                            type="text"
+                                                            value={h.name}
+                                                            onChange={e => setHouseForm(prev => {
+                                                                const next = [...prev];
+                                                                next[i] = { ...next[i], name: e.target.value };
+                                                                return next;
+                                                            })}
+                                                            required
+                                                            maxLength={30}
+                                                            className="w-full rounded-lg px-3 py-2 text-sm"
+                                                            style={{ background: 'rgba(28,15,5,0.6)', border: '1px solid rgba(250,204,21,0.25)', color: 'var(--color-cream)' }}
+                                                        />
+                                                    </div>
+                                                </div>
+                                            ))}
+                                        </div>
+                                        <div className="flex justify-end">
+                                            <button
+                                                type="submit"
+                                                disabled={updateHouseMutation.isPending}
+                                                className="px-8 py-3 rounded-xl font-semibold transition-all disabled:opacity-60 disabled:cursor-not-allowed"
+                                                style={{ background: 'rgba(250,204,21,0.15)', border: '1px solid rgba(250,204,21,0.4)', color: '#fde047' }}
+                                            >
+                                                {updateHouseMutation.isPending ? 'Saving...' : 'Save House Names'}
+                                            </button>
+                                        </div>
+                                    </form>
+                                )}
+                            </div>
+                        )}
+
+                        {/* Section 6: Manage Admin & Stall Owner Accounts — Superadmin only */}
+
                         {isSuperAdmin && (
                             <div className="glass-panel p-6 rounded-2xl" style={{ border: '1px solid rgba(239,68,68,0.2)' }}>
                                 <h2 className="font-circus text-xl mb-4" style={{ color: 'var(--color-cream)' }}>🗑️ Manage Accounts</h2>
