@@ -57,6 +57,27 @@ export default function PaymentModal({ tier, game, onClose }) {
                 },
                 prefill: { name: student?.name || '', email: student?.email || '' },
                 theme: { color: '#C05800' },
+                display: {
+                    hide: [{ method: 'paylater' }]
+                },
+                config: {
+                    display: {
+                        blocks: {
+                            upi: {
+                                name: "Pay via UPI",
+                                instruments: [
+                                    {
+                                        method: "upi"
+                                    }
+                                ]
+                            }
+                        },
+                        sequence: ["block.upi"],
+                        preferences: {
+                            show_default_blocks: true,
+                        },
+                    },
+                },
                 modal: {
                     ondismiss: function () { setError('Payment window was closed by the user. Transaction cancelled.'); setLoading(false); }
                 }
