@@ -362,8 +362,8 @@ export default function AdminDashboard() {
 
     useEffect(() => {
         document.title = isStallOwner
-            ? 'Stall Owner Dashboard — Abhivyakti'
-            : 'Admin Dashboard — Abhivyakti';
+            ? 'Stall Owner Dashboard: Abhivyakti'
+            : 'Admin Dashboard: Abhivyakti';
     }, [isStallOwner]);
 
     const tabs = isStallOwner ? ['transactions', 'revenue'] : ['transactions', 'revenue', 'setup'];
@@ -384,7 +384,7 @@ export default function AdminDashboard() {
                         <span className="text-2xl">🏪</span>
                         <div>
                             <div className="font-bold" style={{ color: '#4ade80' }}>Logged in as Stall Owner</div>
-                            <div className="text-xs" style={{ color: 'var(--color-cream-muted)' }}>{adminUser?.email} — Data is scoped to your stall only.</div>
+                            <div className="text-xs" style={{ color: 'var(--color-cream-muted)' }}>{adminUser?.email} - Data is scoped to your stall only.</div>
                         </div>
                     </div>
                 )}
@@ -531,7 +531,7 @@ export default function AdminDashboard() {
                     </div>
                 )}
 
-                {/* Setup Tab — Superadmin/Admin only */}
+                {/* Setup Tab - Superadmin/Admin only */}
                 {activeTab === 'setup' && canManage && (
                     <div className="animate-fade-in space-y-10">
 
@@ -824,7 +824,7 @@ export default function AdminDashboard() {
                             )}
                         </div>
 
-                        {/* Section 3: Create Admin Account — Superadmin only */}
+                        {/* Section 3: Create Admin Account - Superadmin only */}
                         {isSuperAdmin && (
                             <div className="glass-panel p-4 sm:p-6 lg:p-8 rounded-xl sm:rounded-2xl lg:rounded-3xl" style={{ border: '1px solid rgba(147,51,234,0.25)' }}>
                                 <h2 className="font-circus text-xl sm:text-2xl mb-1" style={{ color: 'var(--color-cream)' }}>🛡️ Create Admin Account</h2>
@@ -894,7 +894,7 @@ export default function AdminDashboard() {
                             )}
                         </div>
 
-                        {/* Section 5: Edit House Names — Superadmin only */}
+                        {/* Section 5: Edit House Names - Superadmin only */}
                         {isSuperAdmin && (
                             <div className="glass-panel p-6 rounded-2xl" style={{ border: '1px solid rgba(250,204,21,0.25)' }}>
                                 <h2 className="font-circus text-xl mb-1" style={{ color: 'var(--color-cream)' }}>🏠 Edit House Names</h2>
@@ -945,7 +945,7 @@ export default function AdminDashboard() {
                             </div>
                         )}
 
-                        {/* Section 6: Manage Admin & Stall Owner Accounts — Superadmin only */}
+                        {/* Section 6: Manage Admin & Stall Owner Accounts - Superadmin only */}
 
                         {isSuperAdmin && (
                             <div className="glass-panel p-6 rounded-2xl" style={{ border: '1px solid rgba(239,68,68,0.2)' }}>

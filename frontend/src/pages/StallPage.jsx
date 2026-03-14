@@ -18,9 +18,9 @@ export default function StallPage() {
 
     useEffect(() => {
         if (stall?.name) {
-            document.title = `${stall.name} — Abhivyakti`;
+            document.title = `${stall.name}: Abhivyakti`;
         } else {
-            document.title = 'Loading… — Abhivyakti';
+            document.title = 'Loading…: Abhivyakti';
         }
     }, [stall]);
 
@@ -68,11 +68,11 @@ export default function StallPage() {
                             style={{ color: 'var(--color-cream-muted)' }}>
                             ← Back to Stalls
                         </Link>
-                        {/* Stall name — circus font */}
+                        {/* Stall name - circus font */}
                         <h1 className="font-circus text-xl sm:text-3xl md:text-6xl mb-1 md:mb-2 text-gradient">
                             {stall.name}
                         </h1>
-                        {/* Description — Poppins */}
+                        {/* Description - Poppins */}
                         <p className="text-xs sm:text-sm md:text-lg max-w-2xl leading-relaxed line-clamp-1 sm:line-clamp-2 md:line-clamp-none" style={{ color: 'var(--color-cream-muted)' }}>
                             {stall.description}
                         </p>
@@ -92,11 +92,11 @@ export default function StallPage() {
                             style={{ border: '1px solid rgba(192,88,0,0.2)' }}>
                             <div className="flex flex-col md:flex-row gap-8 items-start">
                                 <div className="flex-1 w-full min-w-0">
-                                    {/* Game name — circus font */}
+                                    {/* Game name - circus font */}
                                     <h2 className="font-circus text-xl sm:text-3xl mb-2" style={{ color: 'var(--color-primary)' }}>
                                         {game.name}
                                     </h2>
-                                    {/* Description — Poppins */}
+                                    {/* Description - Poppins */}
                                     <p className="text-xs sm:text-sm mb-4 sm:mb-8 max-w-3xl leading-relaxed" style={{ color: 'var(--color-cream-muted)' }}>
                                         {game.description}
                                     </p>

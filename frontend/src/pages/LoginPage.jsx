@@ -7,7 +7,7 @@ import { GoogleLogin } from '@react-oauth/google';
 
 export default function LoginPage({ adminMode = false }) {
     useEffect(() => {
-        document.title = adminMode ? 'Admin Login — Abhivyakti' : 'Student Login — Abhivyakti';
+        document.title = adminMode ? 'Admin Login: Abhivyakti' : 'Student Login: Abhivyakti';
     }, [adminMode]);
     const [identifier, setIdentifier] = useState('');
     const [password, setPassword] = useState('');
