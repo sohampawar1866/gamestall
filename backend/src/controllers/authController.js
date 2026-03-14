@@ -107,7 +107,7 @@ export const adminLogin = async (req, res, next) => {
             .from('admins')
             .select('id, email, password_hash, role, stall_id')
             .eq('email', email)
-            .single();
+            .maybeSingle();
 
         if (error || !admin) {
             return res.status(401).json({ error: 'Invalid credentials' });

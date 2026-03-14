@@ -145,7 +145,7 @@ export const createStallOwner = async (req, res, next) => {
             .from('stalls')
             .select('id, name')
             .eq('id', stall_id)
-            .single();
+            .maybeSingle();
 
         if (stallError || !stall) {
             return res.status(404).json({ error: 'Stall not found.' });
@@ -308,7 +308,7 @@ export const forceVerifyPayment = async (req, res, next) => {
             .from('orders')
             .select('*')
             .eq('id', order_id)
-            .single();
+            .maybeSingle();
 
         if (orderError || !order) {
             return res.status(404).json({ error: 'Order not found' });

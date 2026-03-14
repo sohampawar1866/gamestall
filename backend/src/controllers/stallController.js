@@ -58,7 +58,7 @@ export const getStallById = async (req, res, next) => {
       `)
             .eq('id', id)
             .eq('is_active', true)
-            .single();
+            .maybeSingle();
 
         if (error) {
             return res.status(404).json({ error: 'Stall not found' });

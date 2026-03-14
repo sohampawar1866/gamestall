@@ -37,11 +37,15 @@ export const createOrder = async (req, res, next) => {
         }
 
         // 2. Check idempotency key in orders
-        const { data: existingOrder } = await supabase
+        const { data: existingOrder, error: existingError } = await supabase
             .from('orders')
             .select('*')
             .eq('idempotency_key', idempotency_key)
-            .single();
+            .maybeSingle();
+
+        if (existingError) {
+            return res.status(500).json({ error: 'Database check failed' });
+        }
 
         if (existingOrder) {
             if (existingOrder.status === 'paid') {
@@ -244,11 +248,16 @@ export const handleRazorpayWebhook = async (req, res, next) => {
         if (event === 'payment.captured' || event === 'payment.authorized') {
             const orderId = paymentEntity.order_id;
 
-            const { data: order } = await supabase
+            const { data: order, error: lookupError } = await supabase
                 .from('orders')
                 .select('*')
                 .eq('razorpay_order_id', orderId)
-                .single();
+                .maybeSingle();
+
+            if (lookupError) {
+                console.error('Webhook DB Lookup Error:', lookupError);
+                return res.status(500).send('Database Error');
+            }
 
             if (order && order.status === 'created') {
                 // Perform fallback verification and DB updates
