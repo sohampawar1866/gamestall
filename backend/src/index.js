@@ -4,7 +4,6 @@ import helmet from 'helmet';
 import { env } from './config/env.js';
 
 // Middleware
-import { apiLimiter } from './middleware/rateLimiter.js';
 import { errorHandler } from './middleware/errorHandler.js';
 
 // Routes
@@ -35,9 +34,6 @@ app.post('/api/webhook/razorpay', express.raw({ type: 'application/json' }), han
 
 // Global JSON parser for all other routes
 app.use(express.json());
-
-// Rate Limiting on API routes
-app.use('/api', apiLimiter);
 
 // API Routes
 app.use('/api/auth', authRoutes);
