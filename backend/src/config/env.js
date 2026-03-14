@@ -13,7 +13,7 @@ const envSchema = z.object({
   RAZORPAY_WEBHOOK_SECRET: z.string(),
   JWT_SECRET: z.string(),
   JWT_EXPIRES_IN: z.string().default('8h'),
-  ORGANIZER_SHARE_PERCENT: z.string().transform(Number).default('20'),
+
   POINTS_PER_100_PAISE: z.string().transform(Number).default('1'),
   RATE_LIMIT_WINDOW_MS: z.string().transform(Number).default('60000'),
   RATE_LIMIT_MAX_REQUESTS: z.string().transform(Number).default('30'),

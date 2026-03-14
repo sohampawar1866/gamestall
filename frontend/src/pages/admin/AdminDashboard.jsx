@@ -499,20 +499,10 @@ export default function AdminDashboard() {
                             <div className="p-8 glass-panel rounded-2xl text-center" style={{ color: 'var(--color-cream-muted)' }}>Loading revenue stats...</div>
                         ) : (
                             <>
-                                <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6">
+                                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6">
                                     <div className="glass-panel p-4 sm:p-6 rounded-xl sm:rounded-2xl" style={{ border: '1px solid rgba(192,88,0,0.35)' }}>
-                                        <h3 className="text-xs sm:text-sm font-bold uppercase mb-1 sm:mb-2" style={{ color: 'var(--color-cream-muted)' }}>Collected</h3>
+                                        <h3 className="text-xs sm:text-sm font-bold uppercase mb-1 sm:mb-2" style={{ color: 'var(--color-cream-muted)' }}>Total Collected</h3>
                                         <div className="text-xl sm:text-4xl font-black" style={{ color: 'var(--color-cream)' }}>₹{(revenue?.total_collected_paise || 0) / 100}</div>
-                                    </div>
-                                    <div className="glass-panel p-4 sm:p-6 rounded-xl sm:rounded-2xl" style={{ border: '1px solid rgba(192,88,0,0.35)' }}>
-                                        <h3 className="text-xs sm:text-sm font-bold uppercase mb-1 sm:mb-2" style={{ color: 'var(--color-cream-muted)' }}>Organizer</h3>
-                                        <div className="text-xl sm:text-4xl font-black" style={{ color: 'var(--color-primary)' }}>₹{(revenue?.organizer_total_paise || 0) / 100}</div>
-                                    </div>
-                                    <div className="glass-panel p-4 sm:p-6 rounded-xl sm:rounded-2xl col-span-2 lg:col-span-1" style={{ border: '1px solid rgba(192,88,0,0.35)' }}>
-                                        <h3 className="text-xs sm:text-sm font-bold uppercase mb-1 sm:mb-2" style={{ color: 'var(--color-cream-muted)' }}>Stall Owner</h3>
-                                        <div className="text-xl sm:text-4xl font-black" style={{ color: '#4ade80' }}>
-                                            ₹{((revenue?.total_collected_paise || 0) - (revenue?.organizer_total_paise || 0)) / 100}
-                                        </div>
                                     </div>
                                 </div>
 

@@ -261,16 +261,13 @@ export const getRevenueReport = async (req, res, next) => {
         }
 
         let totalCollected = 0;
-        let totalOrganizer = 0;
 
         allocations.forEach(a => {
             totalCollected += a.total_paise || 0;
-            totalOrganizer += a.organizer_share_paise || 0;
         });
 
         res.json({
             total_collected_paise: totalCollected,
-            organizer_total_paise: totalOrganizer,
             per_stall: allocations
         });
 
