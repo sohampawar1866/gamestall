@@ -45,6 +45,40 @@ export const createStall = async (req, res, next) => {
     }
 };
 
+export const createAdmin = async (req, res, next) => {
+    try {
+        if (req.admin.role !== 'superadmin') {
+            return res.status(403).json({ error: 'Only superadmins can create admin accounts.' });
+        }
+
+        const { email, password } = req.body;
+
+        const { data: existing } = await supabase
+            .from('admins')
+            .select('id')
+            .eq('email', email)
+            .maybeSingle();
+
+        if (existing) {
+            return res.status(409).json({ error: `An account for '${email}' already exists.` });
+        }
+
+        const password_hash = await bcrypt.hash(password, 12);
+
+        const { data: newAdmin, error: insertError } = await supabase
+            .from('admins')
+            .insert({ email, password_hash, role: 'admin' })
+            .select('id, email, role')
+            .single();
+
+        if (insertError) throw insertError;
+
+        res.status(201).json({ message: `Admin account created for ${email}`, admin: newAdmin });
+    } catch (err) {
+        next(err);
+    }
+};
+
 export const createStallOwner = async (req, res, next) => {
     try {
         // Only admins and superadmins can create stall owner accounts

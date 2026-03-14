@@ -47,5 +47,14 @@ export const adminSchemas = {
         }),
         query: z.object({}),
         params: z.object({})
+    }),
+
+    createAdminAccount: z.object({
+        body: z.object({
+            email: z.string().email('Valid email is required'),
+            password: z.string().min(8, 'Password must be at least 8 characters')
+        }),
+        query: z.object({}),
+        params: z.object({})
     })
 };

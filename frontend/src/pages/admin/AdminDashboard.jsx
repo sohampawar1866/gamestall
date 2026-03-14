@@ -41,10 +41,12 @@ export default function AdminDashboard() {
     const { student: adminUser } = useAuth();
     const isStallOwner = adminUser?.role === 'stall_owner';
     const canManage = adminUser?.role === 'admin' || adminUser?.role === 'superadmin';
+    const isSuperAdmin = adminUser?.role === 'superadmin';
 
     // --- Setup form state ---
     const [stallForm, setStallForm] = useState({ name: '', description: '', image_url: '', owner_name: '', owner_contact: '' });
     const [ownerForm, setOwnerForm] = useState({ email: '', password: '', stall_id: '' });
+    const [adminForm, setAdminForm] = useState({ email: '', password: '' });
     const [setupMsg, setSetupMsg] = useState(null);
 
     const forceVerifyOrder = async (orderId) => {
@@ -115,6 +117,19 @@ export default function AdminDashboard() {
         onError: (err) => setSetupMsg({ type: 'error', text: err.response?.data?.error || 'Failed to create owner account.' }),
     });
 
+    // Create admin mutation (superadmin only)
+    const createAdminMutation = useMutation({
+        mutationFn: async (body) => {
+            const { data } = await api.post('/admin/accounts', body);
+            return data;
+        },
+        onSuccess: (data) => {
+            setSetupMsg({ type: 'success', text: data.message });
+            setAdminForm({ email: '', password: '' });
+        },
+        onError: (err) => setSetupMsg({ type: 'error', text: err.response?.data?.error || 'Failed to create admin account.' }),
+    });
+
     const handleCreateStall = (e) => {
         e.preventDefault();
         setSetupMsg(null);
@@ -128,6 +143,12 @@ export default function AdminDashboard() {
         e.preventDefault();
         setSetupMsg(null);
         createOwnerMutation.mutate(ownerForm);
+    };
+
+    const handleCreateAdmin = (e) => {
+        e.preventDefault();
+        setSetupMsg(null);
+        createAdminMutation.mutate(adminForm);
     };
 
     const tabs = isStallOwner ? ['transactions', 'revenue'] : ['transactions', 'revenue', 'setup'];
@@ -216,7 +237,7 @@ export default function AdminDashboard() {
                                                     <td className="p-4 text-xs font-mono" style={{ color: 'var(--color-cream-muted)' }}>
                                                         <div className="flex items-center justify-between">
                                                             <span>{new Date(tx.created_at).toLocaleString()}</span>
-                                                            {!isStallOwner && (tx.status === 'created' || tx.status === 'failed') && (
+                                                            {(tx.status === 'created' || tx.status === 'failed') && (
                                                                 <button
                                                                     onClick={() => forceVerifyOrder(tx.id)}
                                                                     disabled={verifyingId === tx.id}
@@ -400,7 +421,31 @@ export default function AdminDashboard() {
                             )}
                         </div>
 
-                        {/* Section 3: Existing Stalls List */}
+                        {/* Section 3: Create Admin Account — Superadmin only */}
+                        {isSuperAdmin && (
+                            <div className="glass-panel p-6 rounded-2xl" style={{ border: '1px solid rgba(147,51,234,0.25)' }}>
+                                <h2 className="font-circus text-2xl mb-1" style={{ color: 'var(--color-cream)' }}>🛡️ Create Admin Account</h2>
+                                <p className="text-sm mb-6" style={{ color: 'var(--color-cream-muted)' }}>
+                                    Create a secondary admin account. Admins can view all transactions and revenue but cannot create stalls or accounts.
+                                </p>
+                                <form onSubmit={handleCreateAdmin} className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    <InputField label="Admin Email" type="email" value={adminForm.email} onChange={e => setAdminForm(s => ({ ...s, email: e.target.value }))} placeholder="admin2@abhivyaktifest.in" required />
+                                    <InputField label="Password" type="password" value={adminForm.password} onChange={e => setAdminForm(s => ({ ...s, password: e.target.value }))} placeholder="Min. 8 characters" required />
+                                    <div className="md:col-span-2 flex justify-end">
+                                        <button
+                                            type="submit"
+                                            disabled={createAdminMutation.isPending}
+                                            className="px-8 py-3 rounded-xl font-semibold transition-all disabled:opacity-60 disabled:cursor-not-allowed"
+                                            style={{ background: 'rgba(147,51,234,0.2)', border: '1px solid rgba(167,139,250,0.4)', color: '#c4b5fd' }}
+                                        >
+                                            {createAdminMutation.isPending ? 'Creating...' : 'Create Admin Account'}
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                        )}
+
+                        {/* Section 4: Existing Stalls List */}
                         <div className="glass-panel p-6 rounded-2xl" style={{ border: '1px solid rgba(192,88,0,0.2)' }}>
                             <h2 className="font-circus text-xl mb-4" style={{ color: 'var(--color-cream)' }}>📋 Existing Stalls</h2>
                             {loadingStalls ? (
