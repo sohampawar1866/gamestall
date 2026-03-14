@@ -29,11 +29,11 @@ export default function HistoryPage() {
         <div className="min-h-screen pb-20">
             <Navbar />
 
-            <main className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 mt-6 md:mt-12 animate-fade-in">
-                <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between mb-6 md:mb-8 pb-4" style={{ borderBottom: '1px solid rgba(192,88,0,0.3)' }}>
+            <main className="max-w-4xl mx-auto px-3 sm:px-6 lg:px-8 mt-4 sm:mt-6 md:mt-12 animate-fade-in">
+                <div className="flex flex-col gap-1.5 sm:gap-2 sm:flex-row sm:items-center sm:justify-between mb-4 sm:mb-6 md:mb-8 pb-3 sm:pb-4" style={{ borderBottom: '1px solid rgba(192,88,0,0.3)' }}>
                     <div>
-                        <h1 className="font-circus text-2xl md:text-4xl text-gradient">Transaction History</h1>
-                        <p className="text-sm mt-1" style={{ color: 'var(--color-cream-muted)' }}>View your past game stall payments.</p>
+                        <h1 className="font-circus text-xl sm:text-2xl md:text-4xl text-gradient">Transaction History</h1>
+                        <p className="text-xs sm:text-sm mt-0.5" style={{ color: 'var(--color-cream-muted)' }}>View your past game stall payments.</p>
                     </div>
                     <Link to="/" className="text-sm font-medium transition-colors self-start sm:self-auto" style={{ color: 'var(--color-primary)' }} onMouseEnter={e => e.currentTarget.style.color = '#fff'} onMouseLeave={e => e.currentTarget.style.color = 'var(--color-primary)'}>
                         ← Back to Home
@@ -42,13 +42,13 @@ export default function HistoryPage() {
 
                 {/* Total Points Banner */}
                 {!isLoading && historyData && (
-                    <div className="mb-6 p-5 rounded-2xl flex items-center justify-between glass-panel"
+                    <div className="mb-4 sm:mb-6 p-3 sm:p-5 rounded-xl sm:rounded-2xl flex items-center justify-between glass-panel"
                         style={{ border: '1px solid rgba(192,88,0,0.35)', background: 'rgba(113,54,0,0.15)' }}>
                         <div>
-                            <p className="text-xs font-bold uppercase tracking-widest" style={{ color: 'var(--color-cream-muted)' }}>Total House Points Contributed</p>
-                            <p className="font-circus text-4xl mt-1 text-gradient">{historyData.total_points_contributed ?? 0} pts</p>
+                            <p className="text-[10px] sm:text-xs font-bold uppercase tracking-widest" style={{ color: 'var(--color-cream-muted)' }}>Total House Points</p>
+                            <p className="font-circus text-2xl sm:text-4xl mt-0.5 text-gradient">{historyData.total_points_contributed ?? 0} pts</p>
                         </div>
-                        <span className="text-4xl">🏆</span>
+                        <span className="text-2xl sm:text-4xl">🏆</span>
                     </div>
                 )}
 
@@ -100,7 +100,7 @@ export default function HistoryPage() {
                                     </div>
                                     <div className="flex items-center justify-between sm:flex-col sm:items-end border-t sm:border-t-0 sm:border-l pt-3 sm:pt-0 sm:pl-4 md:sm:pl-6" style={{ borderColor: 'rgba(192,88,0,0.15)' }}>
                                         <p className="text-xs uppercase tracking-wider sm:mb-1" style={{ color: 'var(--color-cream-muted)' }}>Amount</p>
-                                        <p className="text-xl md:text-2xl font-black" style={{ color: 'var(--color-cream)' }}>
+                                        <p className="text-lg sm:text-xl md:text-2xl font-black" style={{ color: 'var(--color-cream)' }}>
                                             ₹{(tx.amount_paise / 100).toFixed(2)}
                                         </p>
                                     </div>

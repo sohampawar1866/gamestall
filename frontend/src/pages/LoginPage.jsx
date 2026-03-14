@@ -53,13 +53,11 @@ export default function LoginPage({ adminMode = false }) {
     };
 
     return (
-        <div className="w-full flex justify-center items-center min-h-[90vh] py-8">
-            <div className="glass-panel p-6 md:p-8 rounded-2xl w-full max-w-md animate-fade-in mx-4">
-                <div className="text-center mb-6 md:mb-8">
-                    {/* Circus-style brand heading */}
-                    <h1 className="font-circus text-4xl md:text-5xl text-gradient mb-2">Abhivyakti</h1>
-                    {/* Formal subtitle */}
-                    <p style={{ fontFamily: 'var(--font-body)', color: 'var(--color-cream-muted)', fontSize: '0.9rem' }}>
+        <div className="w-full flex justify-center items-center min-h-[90vh] py-4 sm:py-8">
+            <div className="glass-panel p-4 sm:p-6 md:p-8 rounded-2xl w-full max-w-md animate-fade-in mx-3 sm:mx-4">
+                <div className="text-center mb-4 sm:mb-6 md:mb-8">
+                    <h1 className="font-circus text-3xl sm:text-4xl md:text-5xl text-gradient mb-1 sm:mb-2">Abhivyakti</h1>
+                    <p className="text-xs sm:text-sm" style={{ fontFamily: 'var(--font-body)', color: 'var(--color-cream-muted)' }}>
                         {adminMode ? 'Game Stalls Admin Login' : 'Student Login to Play'}
                     </p>
                 </div>
@@ -80,7 +78,7 @@ export default function LoginPage({ adminMode = false }) {
                                 type="email"
                                 value={identifier}
                                 onChange={(e) => setIdentifier(e.target.value)}
-                                className="w-full rounded-xl px-4 py-3 focus:outline-none transition-all"
+                                className="w-full rounded-xl px-3 py-2.5 sm:px-4 sm:py-3 focus:outline-none transition-all text-sm"
                                 style={{
                                     background: 'rgba(28, 15, 5, 0.8)',
                                     border: '1px solid rgba(192, 88, 0, 0.4)',
@@ -101,7 +99,7 @@ export default function LoginPage({ adminMode = false }) {
                                 type="password"
                                 value={password}
                                 onChange={(e) => setPassword(e.target.value)}
-                                className="w-full rounded-xl px-4 py-3 focus:outline-none transition-all"
+                                className="w-full rounded-xl px-3 py-2.5 sm:px-4 sm:py-3 focus:outline-none transition-all text-sm"
                                 style={{
                                     background: 'rgba(28, 15, 5, 0.8)',
                                     border: '1px solid rgba(192, 88, 0, 0.4)',
@@ -117,7 +115,7 @@ export default function LoginPage({ adminMode = false }) {
                         <button
                             type="submit"
                             disabled={loginMutation.isPending}
-                            className="w-full font-semibold py-3 px-4 rounded-xl shadow-lg transform transition-all active:scale-95 disabled:opacity-60 disabled:cursor-not-allowed"
+                            className="w-full font-semibold py-2.5 sm:py-3 px-4 rounded-xl text-sm sm:text-base shadow-lg transform transition-all active:scale-95 disabled:opacity-60 disabled:cursor-not-allowed"
                             style={{
                                 background: 'linear-gradient(135deg, var(--color-primary-dark), var(--color-primary))',
                                 color: 'var(--color-cream)',
@@ -150,7 +148,7 @@ export default function LoginPage({ adminMode = false }) {
                                         <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
                                         <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                                     </svg>
-                                    <h2 className="font-circus text-3xl mb-2" style={{ color: 'var(--color-cream)' }}>Authenticating</h2>
+                                    <h2 className="font-circus text-xl sm:text-3xl mb-2" style={{ color: 'var(--color-cream)' }}>Authenticating</h2>
                                     <p style={{ color: 'var(--color-cream-muted)' }}>Securely logging you in...</p>
                                 </div>
                             </div>

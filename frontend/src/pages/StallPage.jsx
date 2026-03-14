@@ -53,7 +53,7 @@ export default function StallPage() {
             <Navbar />
 
             {/* Hero Section */}
-            <div className="relative w-full h-[30vh] md:h-[45vh]">
+            <div className="relative w-full h-[22vh] sm:h-[30vh] md:h-[45vh]">
                 <div className="w-full h-full"
                     style={{ background: 'linear-gradient(135deg, var(--color-bg-dark), var(--color-bg-deep))' }}>
                 </div>
@@ -69,11 +69,11 @@ export default function StallPage() {
                             ← Back to Stalls
                         </Link>
                         {/* Stall name — circus font */}
-                        <h1 className="font-circus text-3xl sm:text-4xl md:text-6xl mb-1 md:mb-2 text-gradient">
+                        <h1 className="font-circus text-xl sm:text-3xl md:text-6xl mb-1 md:mb-2 text-gradient">
                             {stall.name}
                         </h1>
                         {/* Description — Poppins */}
-                        <p className="text-sm md:text-lg max-w-2xl leading-relaxed line-clamp-2 md:line-clamp-none" style={{ color: 'var(--color-cream-muted)' }}>
+                        <p className="text-xs sm:text-sm md:text-lg max-w-2xl leading-relaxed line-clamp-1 sm:line-clamp-2 md:line-clamp-none" style={{ color: 'var(--color-cream-muted)' }}>
                             {stall.description}
                         </p>
                     </div>
@@ -81,7 +81,7 @@ export default function StallPage() {
             </div>
 
             {/* Games */}
-            <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-6 md:mt-12 space-y-8 md:space-y-12">
+            <main className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 mt-4 sm:mt-6 md:mt-12 space-y-5 sm:space-y-8 md:space-y-12">
                 {stall.games?.length === 0 ? (
                     <div className="glass-panel p-8 text-center rounded-2xl" style={{ color: 'var(--color-cream-muted)' }}>
                         No active games available at this stall right now.
@@ -93,14 +93,14 @@ export default function StallPage() {
                             <div className="flex flex-col md:flex-row gap-8 items-start">
                                 <div className="flex-1 w-full min-w-0">
                                     {/* Game name — circus font */}
-                                    <h2 className="font-circus text-3xl mb-3" style={{ color: 'var(--color-primary)' }}>
+                                    <h2 className="font-circus text-xl sm:text-3xl mb-2" style={{ color: 'var(--color-primary)' }}>
                                         {game.name}
                                     </h2>
                                     {/* Description — Poppins */}
-                                    <p className="mb-8 max-w-3xl leading-relaxed" style={{ color: 'var(--color-cream-muted)' }}>
+                                    <p className="text-xs sm:text-sm mb-4 sm:mb-8 max-w-3xl leading-relaxed" style={{ color: 'var(--color-cream-muted)' }}>
                                         {game.description}
                                     </p>
-                                    <h3 className="text-lg font-semibold mb-4 pb-2"
+                                    <h3 className="text-sm sm:text-lg font-semibold mb-3 sm:mb-4 pb-2"
                                         style={{ color: 'var(--color-cream)', borderBottom: '1px solid rgba(192,88,0,0.25)' }}>
                                         Select a Tier to Play
                                     </h3>
