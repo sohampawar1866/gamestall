@@ -35,6 +35,18 @@ export default function HistoryPage() {
                     </Link>
                 </div>
 
+                {/* Total Points Banner */}
+                {!isLoading && historyData && (
+                    <div className="mb-6 p-5 rounded-2xl flex items-center justify-between glass-panel"
+                        style={{ border: '1px solid rgba(192,88,0,0.35)', background: 'rgba(113,54,0,0.15)' }}>
+                        <div>
+                            <p className="text-xs font-bold uppercase tracking-widest" style={{ color: 'var(--color-cream-muted)' }}>Total House Points Contributed</p>
+                            <p className="font-circus text-4xl mt-1 text-gradient">{historyData.total_points_contributed ?? 0} pts</p>
+                        </div>
+                        <span className="text-4xl">🏆</span>
+                    </div>
+                )}
+
                 {isLoading && (
                     <div className="flex flex-col gap-4">
                         {[1, 2, 3].map(i => (

@@ -206,6 +206,7 @@ export const getMyHistory = async (req, res, next) => {
             .from('payments')
             .select('house_points_awarded, orders!inner(student_ref_id, status)')
             .eq('orders.student_ref_id', student.sub)
+            .eq('orders.status', 'paid') // Only count points from successfully paid orders
 
         if (paymentsError) throw new Error(paymentsError.message);
 
