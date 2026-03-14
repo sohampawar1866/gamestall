@@ -40,12 +40,12 @@ export default function HouseLeaderboard() {
     };
 
     return (
-        <div className="glass-panel p-6 rounded-2xl mb-10">
-            <h2 className="font-circus text-2xl text-gradient flex items-center gap-2 mb-6">
+        <div className="glass-panel p-3 sm:p-6 rounded-xl sm:rounded-2xl mb-6 md:mb-10">
+            <h2 className="font-circus text-base sm:text-2xl text-gradient flex items-center gap-1 sm:gap-2 mb-3 sm:mb-6">
                 🏆 House Standings
             </h2>
 
-            <div className="grid grid-cols-1 min-[480px]:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="grid grid-cols-4 gap-1.5 sm:gap-4">
                 {leaderboard?.map((house, idx) => {
                     const ci = typeof house.house === 'number' ? house.house % 4 : idx % 4;
                     const style = HOUSE_STYLES[ci];
@@ -54,21 +54,21 @@ export default function HouseLeaderboard() {
                     return (
                         <div
                             key={house.house}
-                            className="relative overflow-hidden p-4 rounded-xl backdrop-blur-sm transform hover:scale-105 transition-transform"
+                            className="relative overflow-hidden p-2 sm:p-4 rounded-lg sm:rounded-xl backdrop-blur-sm hover:scale-105 transition-transform"
                             style={{ background: style.bg, border: `1px solid ${style.border}` }}
                         >
-                            <div className="text-xs font-semibold uppercase tracking-widest mb-1"
+                            <div className="text-[8px] sm:text-xs font-semibold uppercase tracking-widest mb-0.5 sm:mb-1"
                                 style={{ color: 'var(--color-cream-muted)' }}>
-                                Rank {rank}
+                                #{rank}
                             </div>
-                            <div className="font-circus text-lg mb-2" style={{ color: 'var(--color-cream)' }}>
+                            <div className="font-circus text-xs sm:text-lg leading-tight mb-1 sm:mb-2" style={{ color: 'var(--color-cream)' }}>
                                 {name}
                             </div>
-                            <div className="text-3xl font-black" style={{ color }}>
+                            <div className="text-base sm:text-3xl font-black leading-none" style={{ color }}>
                                 {(house.total_points || 0).toLocaleString()}
-                                <span className="text-sm font-normal ml-1" style={{ color: 'var(--color-cream-muted)' }}>pts</span>
+                                <span className="text-[9px] sm:text-sm font-normal ml-0.5" style={{ color: 'var(--color-cream-muted)' }}>pts</span>
                             </div>
-                            <div className="absolute -bottom-3 -right-2 text-7xl font-black opacity-[0.06]"
+                            <div className="absolute -bottom-2 -right-1 text-4xl sm:text-7xl font-black opacity-[0.06]"
                                 style={{ color: 'var(--color-cream)' }}>
                                 {rank}
                             </div>

@@ -1,9 +1,14 @@
 import { useLocation, Link, Navigate } from 'react-router-dom';
+import { useEffect } from 'react';
 import Navbar from '../components/Navbar';
 
 export default function ReceiptPage() {
     const location = useLocation();
     const receipt = location.state?.receipt;
+
+    useEffect(() => {
+        document.title = 'Payment Receipt — Abhivyakti';
+    }, []);
 
     if (!receipt) return <Navigate to="/" replace />;
 

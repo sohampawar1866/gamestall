@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import api from '../utils/api';
@@ -12,6 +13,10 @@ const STATUS_COLORS = {
 };
 
 export default function HistoryPage() {
+    useEffect(() => {
+        document.title = 'Transaction History — Abhivyakti';
+    }, []);
+
     const { data: historyData, isLoading, error } = useQuery({
         queryKey: ['my-history'],
         queryFn: async () => {

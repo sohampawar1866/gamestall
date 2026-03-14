@@ -360,6 +360,12 @@ export default function AdminDashboard() {
         })));
     };
 
+    useEffect(() => {
+        document.title = isStallOwner
+            ? 'Stall Owner Dashboard — Abhivyakti'
+            : 'Admin Dashboard — Abhivyakti';
+    }, [isStallOwner]);
+
     const tabs = isStallOwner ? ['transactions', 'revenue'] : ['transactions', 'revenue', 'setup'];
 
     return (

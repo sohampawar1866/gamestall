@@ -1,5 +1,6 @@
 import { useParams, Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
+import { useEffect } from 'react';
 import api from '../utils/api';
 import Navbar from '../components/Navbar';
 import TierSelector from '../components/TierSelector';
@@ -14,6 +15,14 @@ export default function StallPage() {
             return data;
         },
     });
+
+    useEffect(() => {
+        if (stall?.name) {
+            document.title = `${stall.name} — Abhivyakti`;
+        } else {
+            document.title = 'Loading… — Abhivyakti';
+        }
+    }, [stall]);
 
     if (isLoading) {
         return (

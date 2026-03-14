@@ -4,6 +4,7 @@ import StallList from '../components/StallList';
 import { useAuth } from '../store/useAuth';
 import { useQuery } from '@tanstack/react-query';
 import api from '../utils/api';
+import { useEffect } from 'react';
 
 const HOUSE_STYLES = [
     { bg: 'rgba(37,99,235,0.15)', border: 'rgba(96,165,250,0.4)' },
@@ -14,6 +15,10 @@ const HOUSE_STYLES = [
 
 export default function HomePage() {
     const { student, isAdmin } = useAuth();
+
+    useEffect(() => {
+        document.title = 'Game Stalls — Abhivyakti';
+    }, []);
 
     const { data: houseConfig } = useQuery({
         queryKey: ['house-config'],
@@ -46,12 +51,12 @@ export default function HomePage() {
         <div className="w-full min-h-screen pb-20">
             <Navbar />
 
-            <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8">
-                <div className="mb-8 md:mb-10">
-                    <h1 className="font-circus text-4xl sm:text-5xl md:text-6xl text-gradient mb-2 md:mb-3">
+            <main className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 pt-5 sm:pt-8">
+                <div className="mb-5 md:mb-10">
+                    <h1 className="font-circus text-2xl sm:text-4xl md:text-6xl text-gradient mb-1 md:mb-3">
                         Welcome to the Fest!
                     </h1>
-                    <p style={{ color: 'var(--color-cream-muted)', fontFamily: 'var(--font-body)' }}>
+                    <p className="text-xs sm:text-sm md:text-base" style={{ color: 'var(--color-cream-muted)', fontFamily: 'var(--font-body)' }}>
                         Play games at the stalls and win house points! 🎪
                     </p>
                 </div>
@@ -60,28 +65,26 @@ export default function HomePage() {
                 {student && !isAdmin && typeof student.house === 'number' && (() => {
                     const hi = getHouseInfo(student.house % 4);
                     return (
-                        <div className="mb-10 p-6 rounded-2xl glass-panel relative overflow-hidden flex flex-col md:flex-row items-center justify-between gap-6"
+                        <div className="mb-5 md:mb-10 p-3 sm:p-6 rounded-xl md:rounded-2xl glass-panel relative overflow-hidden flex flex-row items-center justify-between gap-2 md:gap-6"
                             style={{ background: hi.bg, border: `1px solid ${hi.border}` }}>
 
-                            <div className="z-10 text-center md:text-left">
-                                <h2 className="text-xl md:text-2xl font-bold tracking-wide mb-1" style={{ color: 'var(--color-cream)' }}>
+                            <div className="z-10 text-left">
+                                <h2 className="text-sm sm:text-xl md:text-2xl font-bold tracking-wide mb-0.5" style={{ color: 'var(--color-cream)' }}>
                                     Hello, {(student.name || student.email || 'there').split(' ')[0]}! 👋
                                 </h2>
-                                <p style={{ color: 'var(--color-cream-muted)' }}>
-                                    You are representing <span className="font-circus text-2xl mx-1" style={{ color: hi.color }}>{hi.name}</span> House.
+                                <p className="text-xs sm:text-sm" style={{ color: 'var(--color-cream-muted)' }}>
+                                    Representing <span className="font-circus text-sm sm:text-xl mx-0.5" style={{ color: hi.color }}>{hi.name}</span> House
                                 </p>
                             </div>
 
-                            <div className="z-10 text-center md:text-right">
-                                <div className="text-sm tracking-widest uppercase mb-1" style={{ color: 'var(--color-cream-muted)' }}>
+                            <div className="z-10 text-right shrink-0">
+                                <div className="text-[10px] sm:text-sm tracking-widest uppercase mb-0.5" style={{ color: 'var(--color-cream-muted)' }}>
                                     Your Contribution
                                 </div>
-                                <div className="text-4xl md:text-5xl font-black font-circus drop-shadow-md" style={{ color: hi.color }}>
-                                    {myData?.total_points_contributed || 0} <span className="text-xl font-sans text-opacity-70">pts</span>
+                                <div className="text-2xl sm:text-4xl md:text-5xl font-black font-circus drop-shadow-md" style={{ color: hi.color }}>
+                                    {myData?.total_points_contributed || 0} <span className="text-sm sm:text-xl font-sans">pts</span>
                                 </div>
                             </div>
-
-                            {/* Background Watermark removed */}
                         </div>
                     );
                 })()}

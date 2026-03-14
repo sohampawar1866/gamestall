@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useMutation } from '@tanstack/react-query';
 import api from '../utils/api';
@@ -6,6 +6,9 @@ import { useAuth } from '../store/useAuth';
 import { GoogleLogin } from '@react-oauth/google';
 
 export default function LoginPage({ adminMode = false }) {
+    useEffect(() => {
+        document.title = adminMode ? 'Admin Login — Abhivyakti' : 'Student Login — Abhivyakti';
+    }, [adminMode]);
     const [identifier, setIdentifier] = useState('');
     const [password, setPassword] = useState('');
     const [errorMsg, setErrorMsg] = useState('');
