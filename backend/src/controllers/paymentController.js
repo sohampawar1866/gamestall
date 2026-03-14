@@ -243,7 +243,11 @@ export const handleRazorpayWebhook = async (req, res, next) => {
         const payloadStr = req.body.toString('utf8');
         const { event, payload } = JSON.parse(payloadStr);
 
-        const paymentEntity = payload.payment.entity;
+        const paymentEntity = payload?.payment?.entity;
+
+        if (!paymentEntity) {
+            return res.status(400).send('Invalid webhook payload structure');
+        }
 
         if (event === 'payment.captured' || event === 'payment.authorized') {
             const orderId = paymentEntity.order_id;

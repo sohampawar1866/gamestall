@@ -24,7 +24,10 @@ export const useAuth = create((set) => ({
             try {
                 const payload = JSON.parse(atob(token.split('.')[1]));
                 role = payload.role;
-            } catch (_) { role = 'admin'; }
+                if (!role) throw new Error('No role found in token');
+            } catch (_) {
+                role = 'none'; // Fix: fail securely instead of defaulting to admin
+            }
         }
         const adminWithRole = { ...admin, role };
         localStorage.setItem('admin', JSON.stringify(adminWithRole));

@@ -1,6 +1,7 @@
 import { OAuth2Client } from 'google-auth-library';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
+import crypto from 'crypto';
 import { env } from '../config/env.js';
 import { supabase } from '../config/supabase.js';
 
@@ -40,7 +41,8 @@ export const googleLogin = async (req, res, next) => {
             let student_id;
             let isUnique = false;
             while (!isUnique) {
-                const candidate_id = 'GAMEID-' + Math.random().toString(36).substring(2, 8).toUpperCase();
+                const randomBytes = crypto.randomBytes(4).toString('hex').toUpperCase().substring(0, 6);
+                const candidate_id = 'GAMEID-' + randomBytes;
 
                 const { data: existingHost } = await supabase
                     .from('students')
@@ -54,7 +56,7 @@ export const googleLogin = async (req, res, next) => {
                 }
             }
 
-            const house = Math.floor(Math.random() * 4); // 0, 1, 2, 3
+            const house = crypto.randomInt(0, 4); // 0, 1, 2, 3
 
             const { data: newUser, error: insertError } = await supabase
                 .from('students')
