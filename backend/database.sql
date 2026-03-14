@@ -9,8 +9,8 @@ CREATE TABLE students (
   name TEXT NOT NULL,
   email TEXT UNIQUE NOT NULL,
   password_hash TEXT NOT NULL,
-  student_id TEXT UNIQUE NOT NULL, -- BTID or GAMEID
-  id_type TEXT NOT NULL CHECK (id_type IN ('BTID', 'GAMEID')),
+  student_id TEXT UNIQUE NOT NULL, -- GAMEID (e.g. GAMEID-K9F2A1)
+  id_type TEXT NOT NULL DEFAULT 'GAMEID' CHECK (id_type IN ('GAMEID')),
   house INTEGER NOT NULL CHECK (house >= 0 AND house <= 3),
   created_at TIMESTAMPTZ DEFAULT now()
 );

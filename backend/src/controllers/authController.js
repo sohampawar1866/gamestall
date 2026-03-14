@@ -36,28 +36,21 @@ export const googleLogin = async (req, res, next) => {
 
         // Auto-signup logic for new users
         if (!student) {
-            const isIIITN = email.endsWith('@iiitn.ac.in');
-            const id_type = isIIITN ? 'BTID' : 'GAMEID';
-
+            // Guarantee a unique GAMEID for every new user
             let student_id;
-            if (isIIITN) {
-                student_id = email.split('@')[0].toUpperCase();
-            } else {
-                // Guarantee a unique GAMEID by checking against the database
-                let isUnique = false;
-                while (!isUnique) {
-                    const candidate_id = 'GAMEID-' + Math.random().toString(36).substring(2, 8).toUpperCase();
+            let isUnique = false;
+            while (!isUnique) {
+                const candidate_id = 'GAMEID-' + Math.random().toString(36).substring(2, 8).toUpperCase();
 
-                    const { data: existingHost } = await supabase
-                        .from('students')
-                        .select('student_id')
-                        .eq('student_id', candidate_id)
-                        .maybeSingle();
+                const { data: existingHost } = await supabase
+                    .from('students')
+                    .select('student_id')
+                    .eq('student_id', candidate_id)
+                    .maybeSingle();
 
-                    if (!existingHost) {
-                        student_id = candidate_id;
-                        isUnique = true;
-                    }
+                if (!existingHost) {
+                    student_id = candidate_id;
+                    isUnique = true;
                 }
             }
 
@@ -69,7 +62,7 @@ export const googleLogin = async (req, res, next) => {
                     name,
                     email,
                     student_id,
-                    id_type,
+                    id_type: 'GAMEID',
                     house
                 })
                 .select('id, name, email, student_id, id_type, house')
