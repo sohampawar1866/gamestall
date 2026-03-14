@@ -34,6 +34,15 @@ npm install
 npm run dev
 ```
 
+### Dependency Management
+To ensure the project remains secure, automatic GitHub Dependabot scans are enabled. 
+You can manually audit and update the project's dependencies locally using the built-in scripts on both the `/frontend` and `/backend`:
+```bash
+npm run audit        # Scans for vulnerabilities
+npm run audit:fix    # Automatically patches safe, non-breaking vulnerability updates
+npm run update:deps  # Forces an update to the latest minor/patch versions of all packages
+```
+
 ### Deployment & Build Process
 **Frontend (Vite + React)**:  
 The frontend requires a build step to bundle the Javascript and CSS for production.

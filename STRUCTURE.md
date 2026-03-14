@@ -2,6 +2,10 @@
 
 The Abhivyakti Game Stalls platform uses a monorepo setup, strictly splitting the Client (Frontend) and the Server (Backend).
 
+## directory: `/.github`
+Contains CI/CD and repository automation configurations.
+- **`dependabot.yml`**: A GitHub-native configuration file instructing Dependabot to scan the `/frontend` and `/backend` `package.json` matrices weekly, automatically opening Pull Requests to patch vulnerable or outdated ecosystem dependencies.
+
 ## directory: `/backend`
 Node.js + Express REST API managing the application's business logic, state mutations, and payment verifications. 
 - **`src/config/`**: Sets up DB clients, standardizes environment variables using Zod, handles Razorpay SDK configurations, and initializes the Google OAuth2Client.

@@ -1,0 +1,41 @@
+import { z } from 'zod';
+
+export const adminSchemas = {
+    getTransactions: z.object({
+        body: z.object({}),
+        query: z.object({
+            page: z.string().regex(/^\d+$/).transform(Number).optional().or(z.literal('')),
+            limit: z.string().regex(/^\d+$/).transform(Number).optional().or(z.literal('')),
+            status: z.enum(['created', 'paid', 'failed', 'refunded']).optional().or(z.literal('')),
+            stall_id: z.string().uuid().optional().or(z.literal(''))
+        }).strip(), // Strip unknown query params
+        params: z.object({})
+    }),
+
+    createStall: z.object({
+        body: z.object({
+            name: z.string().trim().min(2, 'Stall name must be at least 2 characters'),
+            description: z.string().optional(),
+            image_url: z.string().url('Must be a valid URL').optional().or(z.literal('')),
+            owner_name: z.string().trim().min(2, 'Owner name is required'),
+            owner_contact: z.string().trim().optional()
+        }),
+        query: z.object({}),
+        params: z.object({})
+    }),
+
+    forceVerifyPayment: z.object({
+        body: z.object({}),
+        query: z.object({}),
+        params: z.object({
+            order_id: z.string().uuid('Invalid order ID')
+        })
+    }),
+
+    // Reusable empty schema for routes without parameters
+    emptyParams: z.object({
+        body: z.object({}),
+        query: z.object({}),
+        params: z.object({})
+    })
+};

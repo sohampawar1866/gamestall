@@ -1,19 +1,21 @@
 import express from 'express';
 import { getAdminStalls, createStall, getTransactions, getRevenueReport, getHouseLeaderboard, forceVerifyPayment } from '../controllers/adminController.js';
+import { validate } from '../middleware/validate.js';
+import { adminSchemas } from '../validators/adminValidators.js';
 import { requireAdmin } from '../middleware/adminMiddleware.js';
 
 const router = express.Router();
 
 // Public leaderboard
-router.get('/house-points', getHouseLeaderboard);
+router.get('/house-points', validate(adminSchemas.emptyParams), getHouseLeaderboard);
 
 // Admin-only routes
 router.use(requireAdmin);
 
-router.get('/stalls', getAdminStalls);
-router.post('/stalls', createStall);
-router.get('/transactions', getTransactions);
-router.get('/revenue', getRevenueReport);
-router.post('/force-verify/:order_id', forceVerifyPayment);
+router.get('/stalls', validate(adminSchemas.emptyParams), getAdminStalls);
+router.post('/stalls', validate(adminSchemas.createStall), createStall);
+router.get('/transactions', validate(adminSchemas.getTransactions), getTransactions);
+router.get('/revenue', validate(adminSchemas.emptyParams), getRevenueReport);
+router.post('/force-verify/:order_id', validate(adminSchemas.forceVerifyPayment), forceVerifyPayment);
 
 export default router;
