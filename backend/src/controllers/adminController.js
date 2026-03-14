@@ -45,6 +45,56 @@ export const createStall = async (req, res, next) => {
     }
 };
 
+export const deleteStall = async (req, res, next) => {
+    try {
+        if (req.admin.role !== 'superadmin') {
+            return res.status(403).json({ error: 'Only superadmins can delete stalls.' });
+        }
+        const { stall_id } = req.params;
+        const { error } = await supabase.from('stalls').delete().eq('id', stall_id);
+        if (error) throw error;
+        clearStallCache();
+        res.json({ message: 'Stall deleted successfully.' });
+    } catch (err) {
+        next(err);
+    }
+};
+
+export const getAdminAccounts = async (req, res, next) => {
+    try {
+        if (req.admin.role !== 'superadmin') {
+            return res.status(403).json({ error: 'Forbidden.' });
+        }
+        const { data, error } = await supabase
+            .from('admins')
+            .select('id, email, role, stall_id, created_at')
+            .neq('role', 'superadmin') // Don't list superadmin itself
+            .order('created_at', { ascending: false });
+        if (error) throw error;
+        res.json(data);
+    } catch (err) {
+        next(err);
+    }
+};
+
+export const deleteAdmin = async (req, res, next) => {
+    try {
+        if (req.admin.role !== 'superadmin') {
+            return res.status(403).json({ error: 'Only superadmins can delete admin accounts.' });
+        }
+        const { admin_id } = req.params;
+        // Prevent superadmin from deleting themselves
+        if (admin_id === req.admin.sub) {
+            return res.status(400).json({ error: 'You cannot delete your own account.' });
+        }
+        const { error } = await supabase.from('admins').delete().eq('id', admin_id);
+        if (error) throw error;
+        res.json({ message: 'Admin account deleted successfully.' });
+    } catch (err) {
+        next(err);
+    }
+};
+
 export const createAdmin = async (req, res, next) => {
     try {
         if (req.admin.role !== 'superadmin') {

@@ -56,5 +56,12 @@ export const adminSchemas = {
         }),
         query: z.object({}),
         params: z.object({})
+    }),
+
+    // Factory: generate a validator for a single UUID path param
+    idParam: (name) => z.object({
+        body: z.object({}),
+        query: z.object({}),
+        params: z.object({ [name]: z.string().uuid(`Invalid ${name}`) })
     })
 };

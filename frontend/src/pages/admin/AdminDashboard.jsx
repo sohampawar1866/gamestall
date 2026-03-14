@@ -126,8 +126,44 @@ export default function AdminDashboard() {
         onSuccess: (data) => {
             setSetupMsg({ type: 'success', text: data.message });
             setAdminForm({ email: '', password: '' });
+            queryClient.invalidateQueries(['admin-accounts-list']);
         },
         onError: (err) => setSetupMsg({ type: 'error', text: err.response?.data?.error || 'Failed to create admin account.' }),
+    });
+
+    // Delete stall mutation (superadmin only)
+    const deleteStallMutation = useMutation({
+        mutationFn: async (stallId) => {
+            const { data } = await api.delete(`/admin/stalls/${stallId}`);
+            return data;
+        },
+        onSuccess: () => {
+            setSetupMsg({ type: 'success', text: 'Stall deleted.' });
+            queryClient.invalidateQueries(['admin-stalls']);
+        },
+        onError: (err) => setSetupMsg({ type: 'error', text: err.response?.data?.error || 'Failed to delete stall.' }),
+    });
+
+    // Delete admin mutation (superadmin only)
+    const deleteAdminMutation = useMutation({
+        mutationFn: async (adminId) => {
+            const { data } = await api.delete(`/admin/accounts/${adminId}`);
+            return data;
+        },
+        onSuccess: () => {
+            setSetupMsg({ type: 'success', text: 'Admin account deleted.' });
+            queryClient.invalidateQueries(['admin-accounts-list']);
+        },
+        onError: (err) => setSetupMsg({ type: 'error', text: err.response?.data?.error || 'Failed to delete admin account.' }),
+    });
+
+    const { data: adminsList } = useQuery({
+        queryKey: ['admin-accounts-list'],
+        queryFn: async () => {
+            const { data } = await api.get('/admin/accounts');
+            return data;
+        },
+        enabled: activeTab === 'setup' && isSuperAdmin,
     });
 
     const handleCreateStall = (e) => {
@@ -149,6 +185,18 @@ export default function AdminDashboard() {
         e.preventDefault();
         setSetupMsg(null);
         createAdminMutation.mutate(adminForm);
+    };
+
+    const handleDeleteStall = (stallId, stallName) => {
+        if (!confirm(`Delete stall "${stallName}"? This cannot be undone.`)) return;
+        setSetupMsg(null);
+        deleteStallMutation.mutate(stallId);
+    };
+
+    const handleDeleteAdmin = (adminId, email) => {
+        if (!confirm(`Delete account for "${email}"? They will lose access immediately.`)) return;
+        setSetupMsg(null);
+        deleteAdminMutation.mutate(adminId);
     };
 
     const tabs = isStallOwner ? ['transactions', 'revenue'] : ['transactions', 'revenue', 'setup'];
@@ -459,10 +507,22 @@ export default function AdminDashboard() {
                                                 <div className="font-semibold" style={{ color: 'var(--color-cream)' }}>{s.name}</div>
                                                 <div className="text-xs font-mono mt-0.5" style={{ color: 'var(--color-cream-muted)' }}>{s.id}</div>
                                             </div>
-                                            <span className="text-xs px-2 py-1 rounded font-medium"
-                                                style={{ background: s.is_active ? 'rgba(34,197,94,0.15)' : 'rgba(239,68,68,0.15)', color: s.is_active ? '#4ade80' : '#f87171' }}>
-                                                {s.is_active ? 'Active' : 'Inactive'}
-                                            </span>
+                                            <div className="flex items-center gap-3">
+                                                <span className="text-xs px-2 py-1 rounded font-medium"
+                                                    style={{ background: s.is_active ? 'rgba(34,197,94,0.15)' : 'rgba(239,68,68,0.15)', color: s.is_active ? '#4ade80' : '#f87171' }}>
+                                                    {s.is_active ? 'Active' : 'Inactive'}
+                                                </span>
+                                                {isSuperAdmin && (
+                                                    <button
+                                                        onClick={() => handleDeleteStall(s.id, s.name)}
+                                                        disabled={deleteStallMutation.isPending}
+                                                        className="px-3 py-1 rounded-lg text-xs font-bold transition-colors disabled:opacity-50"
+                                                        style={{ background: 'rgba(239,68,68,0.15)', border: '1px solid rgba(239,68,68,0.4)', color: '#f87171' }}
+                                                    >
+                                                        Delete
+                                                    </button>
+                                                )}
+                                            </div>
                                         </div>
                                     ))}
                                 </div>
@@ -470,6 +530,44 @@ export default function AdminDashboard() {
                                 <div className="text-center py-6" style={{ color: 'var(--color-cream-muted)' }}>No stalls yet.</div>
                             )}
                         </div>
+
+                        {/* Section 5: Manage Admin & Stall Owner Accounts — Superadmin only */}
+                        {isSuperAdmin && (
+                            <div className="glass-panel p-6 rounded-2xl" style={{ border: '1px solid rgba(239,68,68,0.2)' }}>
+                                <h2 className="font-circus text-xl mb-4" style={{ color: 'var(--color-cream)' }}>🗑️ Manage Accounts</h2>
+                                {!adminsList?.length ? (
+                                    <div className="text-center py-4" style={{ color: 'var(--color-cream-muted)' }}>No admin or stall owner accounts yet.</div>
+                                ) : (
+                                    <div className="space-y-3">
+                                        {adminsList.map(a => (
+                                            <div key={a.id} className="flex items-center justify-between p-4 rounded-xl"
+                                                style={{ background: 'rgba(28,15,5,0.4)', border: '1px solid rgba(239,68,68,0.1)' }}>
+                                                <div>
+                                                    <div className="font-medium" style={{ color: 'var(--color-cream)' }}>{a.email}</div>
+                                                    <div className="text-xs mt-0.5">
+                                                        <span className="px-2 py-0.5 rounded font-bold"
+                                                            style={{
+                                                                background: a.role === 'stall_owner' ? 'rgba(34,197,94,0.15)' : 'rgba(147,51,234,0.15)',
+                                                                color: a.role === 'stall_owner' ? '#4ade80' : '#c4b5fd'
+                                                            }}>
+                                                            {a.role}
+                                                        </span>
+                                                    </div>
+                                                </div>
+                                                <button
+                                                    onClick={() => handleDeleteAdmin(a.id, a.email)}
+                                                    disabled={deleteAdminMutation.isPending}
+                                                    className="px-3 py-1 rounded-lg text-xs font-bold transition-colors disabled:opacity-50"
+                                                    style={{ background: 'rgba(239,68,68,0.15)', border: '1px solid rgba(239,68,68,0.4)', color: '#f87171' }}
+                                                >
+                                                    Delete
+                                                </button>
+                                            </div>
+                                        ))}
+                                    </div>
+                                )}
+                            </div>
+                        )}
                     </div>
                 )}
             </main>

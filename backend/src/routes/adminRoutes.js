@@ -1,5 +1,5 @@
 import express from 'express';
-import { getAdminStalls, createStall, createAdmin, createStallOwner, getTransactions, getRevenueReport, getHouseLeaderboard, forceVerifyPayment } from '../controllers/adminController.js';
+import { getAdminStalls, createStall, deleteStall, createAdmin, getAdminAccounts, deleteAdmin, createStallOwner, getTransactions, getRevenueReport, getHouseLeaderboard, forceVerifyPayment } from '../controllers/adminController.js';
 import { validate } from '../middleware/validate.js';
 import { adminSchemas } from '../validators/adminValidators.js';
 import { requireAdmin } from '../middleware/adminMiddleware.js';
@@ -14,8 +14,11 @@ router.use(requireAdmin);
 
 router.get('/stalls', validate(adminSchemas.emptyParams), getAdminStalls);
 router.post('/stalls', validate(adminSchemas.createStall), createStall);
+router.delete('/stalls/:stall_id', validate(adminSchemas.idParam('stall_id')), deleteStall);
 router.post('/stall-owners', validate(adminSchemas.createStallOwner), createStallOwner);
 router.post('/accounts', validate(adminSchemas.createAdminAccount), createAdmin);
+router.get('/accounts', validate(adminSchemas.emptyParams), getAdminAccounts);
+router.delete('/accounts/:admin_id', validate(adminSchemas.idParam('admin_id')), deleteAdmin);
 router.get('/transactions', validate(adminSchemas.getTransactions), getTransactions);
 router.get('/revenue', validate(adminSchemas.emptyParams), getRevenueReport);
 router.post('/force-verify/:order_id', validate(adminSchemas.forceVerifyPayment), forceVerifyPayment);
