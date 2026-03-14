@@ -35,7 +35,6 @@ export default function HouseLeaderboard() {
         const config = houseConfig?.find(h => h.house_index === houseIndex);
         return {
             name: config?.name || `House ${houseIndex}`,
-            emoji: config?.emoji || '🏠',
             color: config?.color || '#fff',
         };
     };
@@ -62,8 +61,8 @@ export default function HouseLeaderboard() {
                                 style={{ color: 'var(--color-cream-muted)' }}>
                                 Rank {rank}
                             </div>
-                            <div className="font-circus text-lg mb-2 flex items-center gap-1" style={{ color: 'var(--color-cream)' }}>
-                                <span>{emoji}</span> {name}
+                            <div className="font-circus text-lg mb-2" style={{ color: 'var(--color-cream)' }}>
+                                {name}
                             </div>
                             <div className="text-3xl font-black" style={{ color }}>
                                 {(house.total_points || 0).toLocaleString()}

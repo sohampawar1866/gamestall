@@ -37,7 +37,6 @@ export default function HomePage() {
         const config = houseConfig?.find(h => h.house_index === idx);
         return {
             name: config?.name || `House ${idx}`,
-            emoji: config?.emoji || '🏠',
             color: config?.color || '#fff',
             ...HOUSE_STYLES[idx % 4],
         };
@@ -69,7 +68,7 @@ export default function HomePage() {
                                     Hello, {(student.name || student.email || 'there').split(' ')[0]}! 👋
                                 </h2>
                                 <p style={{ color: 'var(--color-cream-muted)' }}>
-                                    You are representing <span className="font-circus text-2xl mx-1" style={{ color: hi.color }}>{hi.emoji} {hi.name}</span> House.
+                                    You are representing <span className="font-circus text-2xl mx-1" style={{ color: hi.color }}>{hi.name}</span> House.
                                 </p>
                             </div>
 
@@ -82,9 +81,7 @@ export default function HomePage() {
                                 </div>
                             </div>
 
-                            <div className="absolute -right-4 -top-8 text-9xl opacity-10 pointer-events-none">
-                                {hi.emoji}
-                            </div>
+                            {/* Background Watermark removed */}
                         </div>
                     );
                 })()}

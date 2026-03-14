@@ -26,27 +26,3 @@ export const requireAuth = async (req, res, next) => {
     }
 };
 
-// Optional: specific middleware to re-verify against DB for high-security actions
-export const verifyActiveStudent = async (req, res, next) => {
-    try {
-        if (!req.user || !req.user.sub) {
-            return res.status(401).json({ error: 'Authentication required' });
-        }
-
-        // Read-only query to DB to ensure user still exists
-        const { data: student, error } = await supabase
-            .from('students')
-            .select('id, house, name, student_id, id_type')
-            .eq('id', req.user.sub)
-            .single();
-
-        if (error || !student) {
-            return res.status(401).json({ error: 'User not found in system' });
-        }
-
-        req.student = student;
-        next();
-    } catch (err) {
-        res.status(500).json({ error: 'Failed to verify student status' });
-    }
-};

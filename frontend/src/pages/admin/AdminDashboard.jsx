@@ -207,15 +207,14 @@ export default function AdminDashboard() {
             return data;
         },
         enabled: activeTab === 'setup' && isSuperAdmin,
-        onSuccess: (data) => {
-            if (!houseForm) setHouseForm(data.map(h => ({ ...h })));
-        },
     });
 
-    // Keep houseForm in sync when data arrives
-    if (houseConfigData && !houseForm) {
-        setHouseForm(houseConfigData.map(h => ({ ...h })));
-    }
+    // Sync houseForm from API data using useEffect to avoid render-body side effects
+    useEffect(() => {
+        if (houseConfigData && !houseForm) {
+            setHouseForm(houseConfigData.map(h => ({ ...h })));
+        }
+    }, [houseConfigData]);
 
     const updateHouseMutation = useMutation({
         mutationFn: async (houses) => {
@@ -236,7 +235,6 @@ export default function AdminDashboard() {
         updateHouseMutation.mutate(houseForm.map((h, i) => ({
             house_index: i,
             name: h.name,
-            emoji: h.emoji,
         })));
     };
 
@@ -586,21 +584,6 @@ export default function AdminDashboard() {
                                             {houseForm.map((h, i) => (
                                                 <div key={i} className="flex items-center gap-3 p-4 rounded-xl"
                                                     style={{ background: 'rgba(28,15,5,0.4)', border: '1px solid rgba(250,204,21,0.15)' }}>
-                                                    <div className="flex flex-col items-center gap-1">
-                                                        <label className="text-xs" style={{ color: 'var(--color-cream-muted)' }}>Emoji</label>
-                                                        <input
-                                                            type="text"
-                                                            value={h.emoji}
-                                                            onChange={e => setHouseForm(prev => {
-                                                                const next = [...prev];
-                                                                next[i] = { ...next[i], emoji: e.target.value };
-                                                                return next;
-                                                            })}
-                                                            maxLength={4}
-                                                            className="w-14 text-center text-2xl rounded-lg p-1 bg-transparent border"
-                                                            style={{ borderColor: 'rgba(250,204,21,0.3)', color: 'var(--color-cream)' }}
-                                                        />
-                                                    </div>
                                                     <div className="flex-1">
                                                         <label className="text-xs block mb-1" style={{ color: 'var(--color-cream-muted)' }}>
                                                             House {i} Name

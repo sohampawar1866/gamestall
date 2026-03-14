@@ -68,8 +68,7 @@ export const adminSchemas = {
         body: z.object({
             houses: z.array(z.object({
                 house_index: z.number().int().min(0).max(3),
-                name: z.string().trim().min(1, 'House name cannot be empty').max(30),
-                emoji: z.string().trim().min(1).max(8)
+                name: z.string().trim().min(1, 'House name cannot be empty').max(30)
             })).length(4, 'Exactly 4 houses required')
         }),
         query: z.object({}),

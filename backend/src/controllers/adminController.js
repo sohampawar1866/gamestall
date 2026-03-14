@@ -289,7 +289,7 @@ export const updateHouseConfig = async (req, res, next) => {
         for (const h of houses) {
             const { error } = await supabase
                 .from('house_config')
-                .update({ name: h.name, emoji: h.emoji, updated_at: new Date().toISOString() })
+                .update({ name: h.name, updated_at: new Date().toISOString() })
                 .eq('house_index', h.house_index);
             if (error) throw error;
         }

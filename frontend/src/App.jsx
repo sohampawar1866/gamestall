@@ -23,7 +23,7 @@ const GuestOnlyRoute = ({ children, adminRoute = false }) => {
   const { token, isAdmin } = useAuth();
   if (!token) return children;
   if (adminRoute && isAdmin) return <Navigate to="/admin" replace />;
-  if (!adminRoute && !isAdmin && token) return <Navigate to="/" replace />;
+  if (!adminRoute && !isAdmin) return <Navigate to="/" replace />;
   return children;
 };
 
