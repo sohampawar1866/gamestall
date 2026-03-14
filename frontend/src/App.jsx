@@ -54,7 +54,7 @@ function App() {
       <QueryClientProvider client={queryClient}>
         <BrowserRouter>
           <GlobalAuthListener />
-          <div className="min-h-screen text-white flex flex-col items-center">
+          <div className="min-h-screen text-white flex flex-col overflow-x-hidden w-full">
             <Routes>
               <Route path="/login" element={<GuestOnlyRoute><LoginPage /></GuestOnlyRoute>} />
               <Route path="/admin/login" element={<GuestOnlyRoute adminRoute><LoginPage adminMode /></GuestOnlyRoute>} />

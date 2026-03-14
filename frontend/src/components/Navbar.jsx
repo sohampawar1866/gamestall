@@ -17,7 +17,7 @@ export default function Navbar() {
 
                     {/* Brand — circus font for the name */}
                     <Link to={isAdmin ? '/admin' : '/'} className="flex items-center gap-2">
-                        <span className="font-circus text-xl tracking-wide" style={{ color: 'var(--color-cream)' }}>
+                        <span className="font-circus text-base sm:text-xl tracking-wide" style={{ color: 'var(--color-cream)' }}>
                             Abhivyakti <span style={{ color: 'var(--color-primary)' }}>Games</span>
                         </span>
                     </Link>
@@ -35,11 +35,11 @@ export default function Navbar() {
                                     </p>
                                 )}
                             </div>
-                            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                            <div className="flex items-center gap-1 sm:gap-2">
                                 {!isAdmin && (
                                     <button
                                         onClick={() => navigate('/history')}
-                                        className="px-3 py-1.5 sm:px-4 sm:py-2 rounded-lg text-xs md:text-sm font-medium transition-colors"
+                                        className="px-2 py-1 sm:px-4 sm:py-2 rounded-lg text-[11px] sm:text-sm font-medium transition-colors whitespace-nowrap"
                                         style={{
                                             background: 'rgba(192,88,0,0.15)',
                                             border: '1px solid rgba(192,88,0,0.4)',
@@ -53,7 +53,7 @@ export default function Navbar() {
                                 )}
                                 <button
                                     onClick={handleLogout}
-                                    className="px-3 py-1.5 sm:px-4 sm:py-2 rounded-lg text-xs md:text-sm font-medium transition-colors"
+                                    className="px-2 py-1 sm:px-4 sm:py-2 rounded-lg text-[11px] sm:text-sm font-medium transition-colors whitespace-nowrap"
                                     style={{
                                         background: 'rgba(28,15,5,0.6)',
                                         border: '1px solid rgba(192,88,0,0.4)',
