@@ -6,7 +6,7 @@ export const getStalls = async (req, res, next) => {
         const { data: stalls, error } = await supabase
             .from('stalls')
             .select(`
-        id, name, description, image_url,
+        id, name, description,
         games (
           id, name, description, image_url,
           tiers (
@@ -48,7 +48,7 @@ export const getStallById = async (req, res, next) => {
         const { data: stall, error } = await supabase
             .from('stalls')
             .select(`
-        id, name, description, image_url,
+        id, name, description,
         games (
           id, name, description, image_url,
           tiers (

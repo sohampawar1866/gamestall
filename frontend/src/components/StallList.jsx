@@ -50,18 +50,10 @@ export default function StallList() {
                             onMouseEnter={e => e.currentTarget.style.border = '1px solid rgba(192,88,0,0.65)'}
                             onMouseLeave={e => e.currentTarget.style.border = '1px solid rgba(192,88,0,0.2)'}
                         >
-                            {stall.image_url ? (
-                                <img
-                                    src={stall.image_url}
-                                    alt={stall.name}
-                                    className="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-500"
-                                />
-                            ) : (
-                                <div className="w-full h-48 flex items-center justify-center text-5xl"
-                                    style={{ background: 'rgba(113,54,0,0.3)' }}>
-                                    🎪
-                                </div>
-                            )}
+                            <div className="w-full h-32 flex items-center justify-center text-5xl"
+                                style={{ background: 'rgba(113,54,0,0.3)' }}>
+                                🎪
+                            </div>
 
                             <div className="p-5">
                                 {/* Stall name — circus font, since it's a stall/attraction name */}

@@ -44,7 +44,7 @@ export default function AdminDashboard() {
     const isSuperAdmin = adminUser?.role === 'superadmin';
 
     // --- Setup form state ---
-    const [stallForm, setStallForm] = useState({ name: '', description: '', image_url: '', owner_name: '', owner_contact: '' });
+    const [stallForm, setStallForm] = useState({ name: '', description: '', owner_name: '', owner_contact: '' });
     const [ownerForm, setOwnerForm] = useState({ email: '', password: '', stall_id: '' });
     const [adminForm, setAdminForm] = useState({ email: '', password: '' });
     const [setupMsg, setSetupMsg] = useState(null);
@@ -98,7 +98,7 @@ export default function AdminDashboard() {
         },
         onSuccess: (data) => {
             setSetupMsg({ type: 'success', text: `Stall "${data.name}" created successfully!` });
-            setStallForm({ name: '', description: '', image_url: '', owner_name: '', owner_contact: '' });
+            setStallForm({ name: '', description: '', owner_name: '', owner_contact: '' });
             queryClient.invalidateQueries(['admin-stalls']);
         },
         onError: (err) => setSetupMsg({ type: 'error', text: err.response?.data?.error || 'Failed to create stall.' }),
@@ -170,7 +170,6 @@ export default function AdminDashboard() {
         e.preventDefault();
         setSetupMsg(null);
         const body = { ...stallForm };
-        if (!body.image_url) delete body.image_url;
         if (!body.owner_contact) delete body.owner_contact;
         createStallMutation.mutate(body);
     };
@@ -402,7 +401,6 @@ export default function AdminDashboard() {
                                 <div className="md:col-span-2">
                                     <InputField label="Description" value={stallForm.description} onChange={e => setStallForm(s => ({ ...s, description: e.target.value }))} placeholder="Short description of the stall" />
                                 </div>
-                                <InputField label="Image URL (optional)" value={stallForm.image_url} onChange={e => setStallForm(s => ({ ...s, image_url: e.target.value }))} placeholder="https://..." />
                                 <InputField label="Owner Contact (optional)" value={stallForm.owner_contact} onChange={e => setStallForm(s => ({ ...s, owner_contact: e.target.value }))} placeholder="+91 98765 43210" />
                                 <div className="md:col-span-2 flex justify-end">
                                     <button

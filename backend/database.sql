@@ -22,7 +22,6 @@ CREATE TABLE stalls (
   id            UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   name          TEXT NOT NULL,
   description   TEXT,
-  image_url     TEXT,
   owner_name    TEXT NOT NULL,
   owner_contact TEXT,
   is_active     BOOLEAN DEFAULT TRUE,

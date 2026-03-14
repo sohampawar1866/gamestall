@@ -16,7 +16,6 @@ export const adminSchemas = {
         body: z.object({
             name: z.string().trim().min(2, 'Stall name must be at least 2 characters'),
             description: z.string().optional(),
-            image_url: z.string().url('Must be a valid URL').optional().or(z.literal('')),
             owner_name: z.string().trim().min(2, 'Owner name is required'),
             owner_contact: z.string().trim().optional()
         }),

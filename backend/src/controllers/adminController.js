@@ -32,10 +32,10 @@ export const createStall = async (req, res, next) => {
         }
 
         // Whitelist only safe fields — never trust raw req.body to prevent injecting is_active, id, etc.
-        const { name, description, image_url, owner_name, owner_contact } = req.body;
+        const { name, description, owner_name, owner_contact } = req.body;
         const { data, error } = await supabase
             .from('stalls')
-            .insert({ name, description, image_url, owner_name, owner_contact })
+            .insert({ name, description, owner_name, owner_contact })
             .select()
             .single();
 
