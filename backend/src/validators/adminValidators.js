@@ -37,5 +37,15 @@ export const adminSchemas = {
         body: z.object({}),
         query: z.object({}),
         params: z.object({})
+    }),
+
+    createStallOwner: z.object({
+        body: z.object({
+            email: z.string().email('Valid email is required'),
+            password: z.string().min(8, 'Password must be at least 8 characters'),
+            stall_id: z.string().uuid('Valid stall_id is required')
+        }),
+        query: z.object({}),
+        params: z.object({})
     })
 };

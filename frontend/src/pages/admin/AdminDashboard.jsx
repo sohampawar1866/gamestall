@@ -1,22 +1,51 @@
 import { useState } from 'react';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient, useMutation } from '@tanstack/react-query';
 import api from '../../utils/api';
 import Navbar from '../../components/Navbar';
 import { useAuth } from '../../store/useAuth';
 
 const STATUS_COLORS = {
     captured: { bg: 'rgba(34,197,94,0.15)', color: '#4ade80' },
+    paid: { bg: 'rgba(34,197,94,0.15)', color: '#4ade80' },
     failed: { bg: 'rgba(239,68,68,0.15)', color: '#f87171' },
     default: { bg: 'rgba(234,179,8,0.15)', color: '#facc15' },
 };
+
+const InputField = ({ label, type = 'text', value, onChange, placeholder, required }) => (
+    <div>
+        <label className="block text-sm font-medium mb-1" style={{ color: 'var(--color-cream-muted)' }}>
+            {label}{required && <span style={{ color: '#f87171' }}> *</span>}
+        </label>
+        <input
+            type={type}
+            value={value}
+            onChange={onChange}
+            placeholder={placeholder}
+            required={required}
+            className="w-full rounded-xl px-4 py-3 focus:outline-none transition-all"
+            style={{
+                background: 'rgba(28,15,5,0.8)',
+                border: '1px solid rgba(192,88,0,0.4)',
+                color: 'var(--color-cream)',
+            }}
+            onFocus={e => e.target.style.border = '1px solid rgba(192,88,0,0.9)'}
+            onBlur={e => e.target.style.border = '1px solid rgba(192,88,0,0.4)'}
+        />
+    </div>
+);
 
 export default function AdminDashboard() {
     const [activeTab, setActiveTab] = useState('transactions');
     const queryClient = useQueryClient();
     const [verifyingId, setVerifyingId] = useState(null);
     const { student: adminUser } = useAuth();
-
     const isStallOwner = adminUser?.role === 'stall_owner';
+    const canManage = adminUser?.role === 'admin' || adminUser?.role === 'superadmin';
+
+    // --- Setup form state ---
+    const [stallForm, setStallForm] = useState({ name: '', description: '', image_url: '', owner_name: '', owner_contact: '' });
+    const [ownerForm, setOwnerForm] = useState({ email: '', password: '', stall_id: '' });
+    const [setupMsg, setSetupMsg] = useState(null);
 
     const forceVerifyOrder = async (orderId) => {
         try {
@@ -50,7 +79,58 @@ export default function AdminDashboard() {
         enabled: activeTab === 'revenue',
     });
 
-    const tabs = ['transactions', 'revenue'];
+    const { data: stallsList, isLoading: loadingStalls } = useQuery({
+        queryKey: ['admin-stalls'],
+        queryFn: async () => {
+            const { data } = await api.get('/admin/stalls');
+            return data;
+        },
+        enabled: activeTab === 'setup' && canManage,
+    });
+
+    // Create stall mutation
+    const createStallMutation = useMutation({
+        mutationFn: async (body) => {
+            const { data } = await api.post('/admin/stalls', body);
+            return data;
+        },
+        onSuccess: (data) => {
+            setSetupMsg({ type: 'success', text: `Stall "${data.name}" created successfully!` });
+            setStallForm({ name: '', description: '', image_url: '', owner_name: '', owner_contact: '' });
+            queryClient.invalidateQueries(['admin-stalls']);
+        },
+        onError: (err) => setSetupMsg({ type: 'error', text: err.response?.data?.error || 'Failed to create stall.' }),
+    });
+
+    // Create stall owner mutation
+    const createOwnerMutation = useMutation({
+        mutationFn: async (body) => {
+            const { data } = await api.post('/admin/stall-owners', body);
+            return data;
+        },
+        onSuccess: (data) => {
+            setSetupMsg({ type: 'success', text: data.message });
+            setOwnerForm({ email: '', password: '', stall_id: '' });
+        },
+        onError: (err) => setSetupMsg({ type: 'error', text: err.response?.data?.error || 'Failed to create owner account.' }),
+    });
+
+    const handleCreateStall = (e) => {
+        e.preventDefault();
+        setSetupMsg(null);
+        const body = { ...stallForm };
+        if (!body.image_url) delete body.image_url;
+        if (!body.owner_contact) delete body.owner_contact;
+        createStallMutation.mutate(body);
+    };
+
+    const handleCreateOwner = (e) => {
+        e.preventDefault();
+        setSetupMsg(null);
+        createOwnerMutation.mutate(ownerForm);
+    };
+
+    const tabs = isStallOwner ? ['transactions', 'revenue'] : ['transactions', 'revenue', 'setup'];
 
     return (
         <div className="min-h-screen w-full pb-20">
@@ -74,18 +154,18 @@ export default function AdminDashboard() {
                 )}
 
                 {/* Tabs */}
-                <div className="flex space-x-2 mb-8 pb-2" style={{ borderBottom: '1px solid rgba(192,88,0,0.3)' }}>
+                <div className="flex space-x-2 mb-8 mt-4 pb-2" style={{ borderBottom: '1px solid rgba(192,88,0,0.3)' }}>
                     {tabs.map(tab => (
                         <button
                             key={tab}
-                            onClick={() => setActiveTab(tab)}
+                            onClick={() => { setActiveTab(tab); setSetupMsg(null); }}
                             className="px-4 py-2 rounded-t-lg font-medium capitalize transition-colors"
                             style={activeTab === tab
                                 ? { background: 'var(--color-primary-dark)', color: 'var(--color-cream)' }
                                 : { color: 'var(--color-cream-muted)', background: 'transparent' }
                             }
                         >
-                            {tab}
+                            {tab === 'setup' ? '⚙️ Setup' : tab}
                         </button>
                     ))}
                 </div>
@@ -136,7 +216,7 @@ export default function AdminDashboard() {
                                                     <td className="p-4 text-xs font-mono" style={{ color: 'var(--color-cream-muted)' }}>
                                                         <div className="flex items-center justify-between">
                                                             <span>{new Date(tx.created_at).toLocaleString()}</span>
-                                                            {(tx.status === 'created' || tx.status === 'failed') && (
+                                                            {!isStallOwner && (tx.status === 'created' || tx.status === 'failed') && (
                                                                 <button
                                                                     onClick={() => forceVerifyOrder(tx.id)}
                                                                     disabled={verifyingId === tx.id}
@@ -222,6 +302,129 @@ export default function AdminDashboard() {
                                 </div>
                             </>
                         )}
+                    </div>
+                )}
+
+                {/* Setup Tab — Superadmin/Admin only */}
+                {activeTab === 'setup' && canManage && (
+                    <div className="animate-fade-in space-y-10">
+
+                        {/* Feedback Message */}
+                        {setupMsg && (
+                            <div className="p-4 rounded-xl text-sm font-medium"
+                                style={{
+                                    background: setupMsg.type === 'success' ? 'rgba(34,197,94,0.12)' : 'rgba(239,68,68,0.12)',
+                                    border: `1px solid ${setupMsg.type === 'success' ? 'rgba(74,222,128,0.4)' : 'rgba(239,68,68,0.4)'}`,
+                                    color: setupMsg.type === 'success' ? '#4ade80' : '#f87171',
+                                }}>
+                                {setupMsg.text}
+                            </div>
+                        )}
+
+                        {/* Section 1: Create New Stall */}
+                        <div className="glass-panel p-6 rounded-2xl" style={{ border: '1px solid rgba(192,88,0,0.25)' }}>
+                            <h2 className="font-circus text-2xl mb-1" style={{ color: 'var(--color-cream)' }}>➕ Create New Stall</h2>
+                            <p className="text-sm mb-6" style={{ color: 'var(--color-cream-muted)' }}>
+                                Add a new game stall that will appear on the student homepage.
+                            </p>
+                            <form onSubmit={handleCreateStall} className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <InputField label="Stall Name" value={stallForm.name} onChange={e => setStallForm(s => ({ ...s, name: e.target.value }))} placeholder="e.g. Ring Toss Arena" required />
+                                <InputField label="Owner Name" value={stallForm.owner_name} onChange={e => setStallForm(s => ({ ...s, owner_name: e.target.value }))} placeholder="e.g. Rahul Sharma" required />
+                                <div className="md:col-span-2">
+                                    <InputField label="Description" value={stallForm.description} onChange={e => setStallForm(s => ({ ...s, description: e.target.value }))} placeholder="Short description of the stall" />
+                                </div>
+                                <InputField label="Image URL (optional)" value={stallForm.image_url} onChange={e => setStallForm(s => ({ ...s, image_url: e.target.value }))} placeholder="https://..." />
+                                <InputField label="Owner Contact (optional)" value={stallForm.owner_contact} onChange={e => setStallForm(s => ({ ...s, owner_contact: e.target.value }))} placeholder="+91 98765 43210" />
+                                <div className="md:col-span-2 flex justify-end">
+                                    <button
+                                        type="submit"
+                                        disabled={createStallMutation.isPending}
+                                        className="px-8 py-3 rounded-xl font-semibold transition-all disabled:opacity-60 disabled:cursor-not-allowed"
+                                        style={{ background: 'linear-gradient(135deg, var(--color-primary-dark), var(--color-primary))', color: 'var(--color-cream)' }}
+                                    >
+                                        {createStallMutation.isPending ? 'Creating...' : 'Create Stall'}
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+
+                        {/* Section 2: Create Stall Owner Account */}
+                        <div className="glass-panel p-6 rounded-2xl" style={{ border: '1px solid rgba(74,222,128,0.2)' }}>
+                            <h2 className="font-circus text-2xl mb-1" style={{ color: 'var(--color-cream)' }}>🔑 Create Stall Owner Login</h2>
+                            <p className="text-sm mb-6" style={{ color: 'var(--color-cream-muted)' }}>
+                                Assign an email + password login to a specific stall. The owner can then log in at <span className="font-mono text-xs px-1 py-0.5 rounded" style={{ background: 'rgba(192,88,0,0.2)', color: 'var(--color-primary)' }}>/admin/login</span> to view their stall's data.
+                            </p>
+
+                            {loadingStalls ? (
+                                <div style={{ color: 'var(--color-cream-muted)' }}>Loading stalls...</div>
+                            ) : !stallsList?.length ? (
+                                <div className="p-4 rounded-xl text-sm" style={{ background: 'rgba(234,179,8,0.1)', border: '1px solid rgba(234,179,8,0.3)', color: '#facc15' }}>
+                                    ⚠️ No stalls created yet. Create a stall above before setting up an owner account.
+                                </div>
+                            ) : (
+                                <form onSubmit={handleCreateOwner} className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    <div className="md:col-span-2">
+                                        <label className="block text-sm font-medium mb-1" style={{ color: 'var(--color-cream-muted)' }}>
+                                            Assign to Stall <span style={{ color: '#f87171' }}>*</span>
+                                        </label>
+                                        <select
+                                            value={ownerForm.stall_id}
+                                            onChange={e => setOwnerForm(s => ({ ...s, stall_id: e.target.value }))}
+                                            required
+                                            className="w-full rounded-xl px-4 py-3 focus:outline-none transition-all"
+                                            style={{
+                                                background: 'rgba(28,15,5,0.8)',
+                                                border: '1px solid rgba(192,88,0,0.4)',
+                                                color: ownerForm.stall_id ? 'var(--color-cream)' : 'var(--color-cream-muted)',
+                                            }}
+                                        >
+                                            <option value="">-- Select a Stall --</option>
+                                            {stallsList.map(s => (
+                                                <option key={s.id} value={s.id}>{s.name}</option>
+                                            ))}
+                                        </select>
+                                    </div>
+                                    <InputField label="Owner Email" type="email" value={ownerForm.email} onChange={e => setOwnerForm(s => ({ ...s, email: e.target.value }))} placeholder="owner@stallname.com" required />
+                                    <InputField label="Password" type="password" value={ownerForm.password} onChange={e => setOwnerForm(s => ({ ...s, password: e.target.value }))} placeholder="Min. 8 characters" required />
+                                    <div className="md:col-span-2 flex justify-end">
+                                        <button
+                                            type="submit"
+                                            disabled={createOwnerMutation.isPending}
+                                            className="px-8 py-3 rounded-xl font-semibold transition-all disabled:opacity-60 disabled:cursor-not-allowed"
+                                            style={{ background: 'rgba(34,197,94,0.2)', border: '1px solid rgba(74,222,128,0.4)', color: '#4ade80' }}
+                                        >
+                                            {createOwnerMutation.isPending ? 'Creating Account...' : 'Create Owner Account'}
+                                        </button>
+                                    </div>
+                                </form>
+                            )}
+                        </div>
+
+                        {/* Section 3: Existing Stalls List */}
+                        <div className="glass-panel p-6 rounded-2xl" style={{ border: '1px solid rgba(192,88,0,0.2)' }}>
+                            <h2 className="font-circus text-xl mb-4" style={{ color: 'var(--color-cream)' }}>📋 Existing Stalls</h2>
+                            {loadingStalls ? (
+                                <div style={{ color: 'var(--color-cream-muted)' }}>Loading...</div>
+                            ) : stallsList?.length ? (
+                                <div className="space-y-3">
+                                    {stallsList.map(s => (
+                                        <div key={s.id} className="flex items-center justify-between p-4 rounded-xl"
+                                            style={{ background: 'rgba(28,15,5,0.4)', border: '1px solid rgba(192,88,0,0.15)' }}>
+                                            <div>
+                                                <div className="font-semibold" style={{ color: 'var(--color-cream)' }}>{s.name}</div>
+                                                <div className="text-xs font-mono mt-0.5" style={{ color: 'var(--color-cream-muted)' }}>{s.id}</div>
+                                            </div>
+                                            <span className="text-xs px-2 py-1 rounded font-medium"
+                                                style={{ background: s.is_active ? 'rgba(34,197,94,0.15)' : 'rgba(239,68,68,0.15)', color: s.is_active ? '#4ade80' : '#f87171' }}>
+                                                {s.is_active ? 'Active' : 'Inactive'}
+                                            </span>
+                                        </div>
+                                    ))}
+                                </div>
+                            ) : (
+                                <div className="text-center py-6" style={{ color: 'var(--color-cream-muted)' }}>No stalls yet.</div>
+                            )}
+                        </div>
                     </div>
                 )}
             </main>

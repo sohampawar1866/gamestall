@@ -3,6 +3,7 @@ import { clearStallCache } from './stallController.js';
 import { razorpay } from '../config/razorpay.js';
 import { calculateRevenueShares } from '../services/revenueService.js';
 import { calculateHousePoints } from '../services/housePointsService.js';
+import bcrypt from 'bcryptjs';
 
 export const getAdminStalls = async (req, res, next) => {
     try {
@@ -39,6 +40,56 @@ export const createStall = async (req, res, next) => {
         if (error) throw error;
         clearStallCache();
         res.json(data);
+    } catch (err) {
+        next(err);
+    }
+};
+
+export const createStallOwner = async (req, res, next) => {
+    try {
+        // Only admins and superadmins can create stall owner accounts
+        if (req.admin.role === 'stall_owner') {
+            return res.status(403).json({ error: 'Forbidden.' });
+        }
+
+        const { email, password, stall_id } = req.body;
+
+        // Verify the stall exists
+        const { data: stall, error: stallError } = await supabase
+            .from('stalls')
+            .select('id, name')
+            .eq('id', stall_id)
+            .single();
+
+        if (stallError || !stall) {
+            return res.status(404).json({ error: 'Stall not found.' });
+        }
+
+        // Check if admin account already exists for this email
+        const { data: existing } = await supabase
+            .from('admins')
+            .select('id')
+            .eq('email', email)
+            .maybeSingle();
+
+        if (existing) {
+            return res.status(409).json({ error: `An account for '${email}' already exists.` });
+        }
+
+        const password_hash = await bcrypt.hash(password, 12);
+
+        const { data: newOwner, error: insertError } = await supabase
+            .from('admins')
+            .insert({ email, password_hash, role: 'stall_owner', stall_id })
+            .select('id, email, role, stall_id')
+            .single();
+
+        if (insertError) throw insertError;
+
+        res.status(201).json({
+            message: `Stall owner account created for ${stall.name}`,
+            owner: newOwner
+        });
     } catch (err) {
         next(err);
     }
