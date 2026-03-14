@@ -1,0 +1,76 @@
+import React, { useEffect } from 'react';
+import { BrowserRouter, Routes, Route, Navigate, useNavigate } from 'react-router-dom';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { useAuth } from './store/useAuth';
+import { GoogleOAuthProvider } from '@react-oauth/google';
+
+// Pages
+import LoginPage from './pages/LoginPage';
+import HomePage from './pages/HomePage';
+import StallPage from './pages/StallPage';
+import ReceiptPage from './pages/ReceiptPage';
+import HistoryPage from './pages/HistoryPage';
+import AdminDashboard from './pages/admin/AdminDashboard';
+
+// Simple Route Guards
+const ProtectedRoute = ({ children }) => {
+  const token = useAuth((state) => state.token);
+  return token ? children : <Navigate to="/login" replace />;
+};
+
+// Prevent already-logged-in users from accessing login pages
+const GuestOnlyRoute = ({ children, adminRoute = false }) => {
+  const { token, isAdmin } = useAuth();
+  if (!token) return children;
+  if (adminRoute && isAdmin) return <Navigate to="/admin" replace />;
+  if (!adminRoute && !isAdmin) return <Navigate to="/" replace />;
+  return children;
+};
+
+function RequireAdmin({ children }) {
+  const { token, isAdmin } = useAuth();
+  if (!token || !isAdmin) return <Navigate to="/admin/login" />;
+  return children;
+}
+
+function GlobalAuthListener() {
+  const navigate = useNavigate();
+  useEffect(() => {
+    const handleAuthExpired = () => {
+      navigate('/login');
+    };
+    window.addEventListener('auth:expired', handleAuthExpired);
+    return () => window.removeEventListener('auth:expired', handleAuthExpired);
+  }, [navigate]);
+
+  return null;
+}
+
+const queryClient = new QueryClient();
+
+function App() {
+  return (
+    <GoogleOAuthProvider clientId={import.meta.env.VITE_GOOGLE_CLIENT_ID || 'your_google_client_id_here'}>
+      <QueryClientProvider client={queryClient}>
+        <BrowserRouter>
+          <GlobalAuthListener />
+          <div className="min-h-screen text-white flex flex-col overflow-x-hidden w-full">
+            <Routes>
+              <Route path="/login" element={<GuestOnlyRoute><LoginPage /></GuestOnlyRoute>} />
+              <Route path="/admin/login" element={<GuestOnlyRoute adminRoute><LoginPage adminMode /></GuestOnlyRoute>} />
+              <Route path="/" element={<ProtectedRoute><HomePage /></ProtectedRoute>} />
+              <Route path="/stall/:id" element={<ProtectedRoute><StallPage /></ProtectedRoute>} />
+              <Route path="/receipt" element={<ProtectedRoute><ReceiptPage /></ProtectedRoute>} />
+              <Route path="/history" element={<ProtectedRoute><HistoryPage /></ProtectedRoute>} />
+
+              <Route path="/admin" element={<RequireAdmin><AdminDashboard /></RequireAdmin>} />
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Routes>
+          </div>
+        </BrowserRouter>
+      </QueryClientProvider>
+    </GoogleOAuthProvider>
+  );
+}
+
+export default App;
