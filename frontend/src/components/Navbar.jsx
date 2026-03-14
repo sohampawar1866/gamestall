@@ -1,6 +1,5 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../store/useAuth';
-import api from '../utils/api';
 
 export default function Navbar() {
     const { student, isAdmin, logout } = useAuth();
@@ -36,11 +35,11 @@ export default function Navbar() {
                                     </p>
                                 )}
                             </div>
-                            <div className="flex gap-2">
+                            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
                                 {!isAdmin && (
                                     <button
                                         onClick={() => navigate('/history')}
-                                        className="px-4 py-2 rounded-lg text-sm font-medium transition-colors"
+                                        className="px-3 py-1.5 sm:px-4 sm:py-2 rounded-lg text-xs md:text-sm font-medium transition-colors"
                                         style={{
                                             background: 'rgba(192,88,0,0.15)',
                                             border: '1px solid rgba(192,88,0,0.4)',
@@ -54,7 +53,7 @@ export default function Navbar() {
                                 )}
                                 <button
                                     onClick={handleLogout}
-                                    className="px-4 py-2 rounded-lg text-sm font-medium transition-colors"
+                                    className="px-3 py-1.5 sm:px-4 sm:py-2 rounded-lg text-xs md:text-sm font-medium transition-colors"
                                     style={{
                                         background: 'rgba(28,15,5,0.6)',
                                         border: '1px solid rgba(192,88,0,0.4)',

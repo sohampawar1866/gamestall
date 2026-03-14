@@ -36,7 +36,6 @@ CREATE TABLE games (
   stall_id    UUID NOT NULL REFERENCES stalls(id) ON DELETE CASCADE,
   name        TEXT NOT NULL,
   description TEXT,
-  image_url   TEXT,
   is_active   BOOLEAN DEFAULT TRUE,
   created_at  TIMESTAMPTZ DEFAULT now()
 );
@@ -146,13 +145,15 @@ ALTER TABLE tiers         ENABLE ROW LEVEL SECURITY;
 ALTER TABLE orders        ENABLE ROW LEVEL SECURITY;
 ALTER TABLE payments      ENABLE ROW LEVEL SECURITY;
 ALTER TABLE house_points  ENABLE ROW LEVEL SECURITY;
+ALTER TABLE house_config  ENABLE ROW LEVEL SECURITY;
 ALTER TABLE students      ENABLE ROW LEVEL SECURITY;
 
 -- Public read for stalls, games, tiers (via anon key)
-CREATE POLICY "Public read stalls"  ON stalls       FOR SELECT USING (is_active = TRUE);
-CREATE POLICY "Public read games"   ON games        FOR SELECT USING (is_active = TRUE);
-CREATE POLICY "Public read tiers"   ON tiers        FOR SELECT USING (is_active = TRUE);
-CREATE POLICY "Public read points"  ON house_points FOR SELECT USING (TRUE);
+CREATE POLICY "Public read stalls"       ON stalls       FOR SELECT USING (is_active = TRUE);
+CREATE POLICY "Public read games"        ON games        FOR SELECT USING (is_active = TRUE);
+CREATE POLICY "Public read tiers"        ON tiers        FOR SELECT USING (is_active = TRUE);
+CREATE POLICY "Public read points"       ON house_points FOR SELECT USING (TRUE);
+CREATE POLICY "Public read house config" ON house_config FOR SELECT USING (TRUE);
 
 -- No public policies on Students table. All access is handled securely via the backend service role.
 

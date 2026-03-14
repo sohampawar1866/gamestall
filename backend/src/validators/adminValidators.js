@@ -73,8 +73,7 @@ export const adminSchemas = {
         body: z.object({
             stall_id: z.string().uuid('Valid stall_id is required'),
             name: z.string().trim().min(2, 'Game name must be at least 2 characters'),
-            description: z.string().optional(),
-            image_url: z.string().url('Invalid image URL').optional()
+            description: z.string().optional()
         }),
         query: z.object({}),
         params: z.object({})
@@ -84,7 +83,6 @@ export const adminSchemas = {
         body: z.object({
             name: z.string().trim().min(2, 'Game name must be at least 2 characters').optional(),
             description: z.string().optional(),
-            image_url: z.string().url('Invalid image URL').optional(),
             is_active: z.boolean().optional()
         }),
         query: z.object({}),

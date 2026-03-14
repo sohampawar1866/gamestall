@@ -11,8 +11,8 @@ export default function ReceiptPage() {
         <div className="min-h-screen pb-20">
             <Navbar />
 
-            <main className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 mt-12">
-                <div className="glass-panel p-8 md:p-12 rounded-3xl text-center relative overflow-hidden" style={{ border: '1px solid rgba(80,160,0,0.3)' }}>
+            <main className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 mt-6 md:mt-12">
+                <div className="glass-panel p-6 sm:p-8 md:p-12 rounded-2xl md:rounded-3xl text-center relative overflow-hidden" style={{ border: '1px solid rgba(80,160,0,0.3)' }}>
 
                     {/* Glow blob */}
                     <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full h-64 rounded-full pointer-events-none" style={{ background: 'rgba(80,160,0,0.12)', filter: 'blur(80px)' }}></div>
@@ -24,10 +24,10 @@ export default function ReceiptPage() {
                         </svg>
                     </div>
 
-                    <h1 className="font-circus text-3xl md:text-4xl font-black mb-2 relative z-10" style={{ color: 'var(--color-cream)' }}>Payment Successful!</h1>
-                    <p className="font-medium mb-10 relative z-10" style={{ color: '#4ade80' }}>Your transaction has been confirmed.</p>
+                    <h1 className="font-circus text-2xl md:text-4xl font-black mb-2 relative z-10" style={{ color: 'var(--color-cream)' }}>Payment Successful!</h1>
+                    <p className="text-sm md:text-base font-medium mb-8 md:mb-10 relative z-10" style={{ color: '#4ade80' }}>Your transaction has been confirmed.</p>
 
-                    <div className="rounded-2xl p-6 md:p-8 text-left max-w-md mx-auto relative z-10" style={{ background: 'rgba(28,15,5,0.7)' }}>
+                    <div className="rounded-xl md:rounded-2xl p-4 sm:p-6 md:p-8 text-left max-w-md mx-auto relative z-10" style={{ background: 'rgba(28,15,5,0.7)' }}>
                         <h3 className="text-sm font-bold uppercase tracking-wider mb-6 pb-2" style={{ color: 'var(--color-cream-muted)', borderBottom: '1px solid rgba(192,88,0,0.3)' }}>
                             Transaction Details
                         </h3>
@@ -35,7 +35,7 @@ export default function ReceiptPage() {
                         <div className="space-y-4">
                             <div className="flex justify-between items-center gap-4">
                                 <span style={{ color: 'var(--color-cream-muted)' }} className="shrink-0">Transaction ID</span>
-                                <span className="font-mono text-sm truncate max-w-[160px]" title={receipt.transaction_id} style={{ color: 'var(--color-cream)' }}>
+                                <span className="font-mono text-xs break-all text-right" style={{ color: 'var(--color-cream)' }}>
                                     {receipt.transaction_id}
                                 </span>
                             </div>

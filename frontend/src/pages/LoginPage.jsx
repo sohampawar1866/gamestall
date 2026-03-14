@@ -50,13 +50,13 @@ export default function LoginPage({ adminMode = false }) {
     };
 
     return (
-        <div className="w-full flex justify-center items-center min-h-[90vh]">
-            <div className="glass-panel p-8 rounded-2xl w-full max-w-md animate-fade-in mx-4">
-                <div className="text-center mb-8">
+        <div className="w-full flex justify-center items-center min-h-[90vh] py-8">
+            <div className="glass-panel p-6 md:p-8 rounded-2xl w-full max-w-md animate-fade-in mx-4">
+                <div className="text-center mb-6 md:mb-8">
                     {/* Circus-style brand heading */}
-                    <h1 className="font-circus text-5xl text-gradient mb-2">Abhivyakti</h1>
+                    <h1 className="font-circus text-4xl md:text-5xl text-gradient mb-2">Abhivyakti</h1>
                     {/* Formal subtitle */}
-                    <p style={{ fontFamily: 'var(--font-body)', color: 'var(--color-cream-muted)', fontSize: '0.95rem' }}>
+                    <p style={{ fontFamily: 'var(--font-body)', color: 'var(--color-cream-muted)', fontSize: '0.9rem' }}>
                         {adminMode ? 'Game Stalls Admin Login' : 'Student Login to Play'}
                     </p>
                 </div>

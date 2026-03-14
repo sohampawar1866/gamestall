@@ -9,7 +9,6 @@ Welcome to the **Abhivyakti Game Stalls** platform! This system is designed to m
 - **Payments**: Razorpay
 
 ## Getting Started
-Please refer to the `STRUCTURE.md` file for an outline of the repository logic and architecture.
 
 ### Environment Setup
 1. Create a `.env` in the `backend/` mirroring the required environment variables (see `backend/config/env.js`).

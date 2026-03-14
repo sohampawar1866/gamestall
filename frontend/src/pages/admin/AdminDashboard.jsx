@@ -55,8 +55,8 @@ export default function AdminDashboard() {
             setVerifyingId(orderId);
             const { data } = await api.post(`/admin/force-verify/${orderId}`);
             alert(data.message || 'Successfully manually synced from Razorpay.');
-            queryClient.invalidateQueries(['admin-transactions']);
-            queryClient.invalidateQueries(['admin-revenue']);
+            queryClient.invalidateQueries({ queryKey: ['admin-transactions'] });
+            queryClient.invalidateQueries({ queryKey: ['admin-revenue'] });
         } catch (error) {
             alert(error.response?.data?.error || 'Failed to force verify order.');
         } finally {
@@ -100,7 +100,7 @@ export default function AdminDashboard() {
         onSuccess: (data) => {
             setSetupMsg({ type: 'success', text: `Stall "${data.name}" created successfully!` });
             setStallForm({ name: '', description: '', owner_name: '', owner_contact: '' });
-            queryClient.invalidateQueries(['admin-stalls']);
+            queryClient.invalidateQueries({ queryKey: ['admin-stalls'] });
         },
         onError: (err) => setSetupMsg({ type: 'error', text: err.response?.data?.error || 'Failed to create stall.' }),
     });
@@ -127,7 +127,7 @@ export default function AdminDashboard() {
         onSuccess: (data) => {
             setSetupMsg({ type: 'success', text: data.message });
             setAdminForm({ email: '', password: '' });
-            queryClient.invalidateQueries(['admin-accounts-list']);
+            queryClient.invalidateQueries({ queryKey: ['admin-accounts-list'] });
         },
         onError: (err) => setSetupMsg({ type: 'error', text: err.response?.data?.error || 'Failed to create admin account.' }),
     });
@@ -140,7 +140,7 @@ export default function AdminDashboard() {
         },
         onSuccess: () => {
             setSetupMsg({ type: 'success', text: 'Stall deleted.' });
-            queryClient.invalidateQueries(['admin-stalls']);
+            queryClient.invalidateQueries({ queryKey: ['admin-stalls'] });
         },
         onError: (err) => setSetupMsg({ type: 'error', text: err.response?.data?.error || 'Failed to delete stall.' }),
     });
@@ -150,7 +150,7 @@ export default function AdminDashboard() {
             const { data } = await api.put(`/admin/stalls/${stallId}`, { is_active: !currentStatus });
             return data;
         },
-        onSuccess: () => queryClient.invalidateQueries(['admin-stalls']),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['admin-stalls'] }),
         onError: (err) => setSetupMsg({ type: 'error', text: err.response?.data?.error || 'Failed to update stall status.' }),
     });
 
@@ -162,7 +162,7 @@ export default function AdminDashboard() {
         },
         onSuccess: () => {
             setSetupMsg({ type: 'success', text: 'Admin account deleted.' });
-            queryClient.invalidateQueries(['admin-accounts-list']);
+            queryClient.invalidateQueries({ queryKey: ['admin-accounts-list'] });
         },
         onError: (err) => setSetupMsg({ type: 'error', text: err.response?.data?.error || 'Failed to delete admin account.' }),
     });
@@ -209,7 +209,7 @@ export default function AdminDashboard() {
     };
 
     // --- GAMES MANAGEMENT (Admin/Superadmin only) ---
-    const [gameForm, setGameForm] = useState({ stall_id: '', name: '', description: '', image_url: '' });
+    const [gameForm, setGameForm] = useState({ stall_id: '', name: '', description: '' });
 
     const createGameMutation = useMutation({
         mutationFn: async (body) => {
@@ -218,8 +218,8 @@ export default function AdminDashboard() {
         },
         onSuccess: (data) => {
             setSetupMsg({ type: 'success', text: `Game "${data.name}" created successfully!` });
-            setGameForm({ stall_id: '', name: '', description: '', image_url: '' });
-            queryClient.invalidateQueries(['admin-stalls']);
+            setGameForm({ stall_id: '', name: '', description: '' });
+            queryClient.invalidateQueries({ queryKey: ['admin-stalls'] });
         },
         onError: (err) => setSetupMsg({ type: 'error', text: err.response?.data?.error || 'Failed to create game.' }),
     });
@@ -229,7 +229,7 @@ export default function AdminDashboard() {
             const { data } = await api.put(`/admin/games/${gameId}`, { is_active: !currentStatus });
             return data;
         },
-        onSuccess: () => queryClient.invalidateQueries(['admin-stalls']),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['admin-stalls'] }),
         onError: (err) => setSetupMsg({ type: 'error', text: err.response?.data?.error || 'Failed to update game status.' }),
     });
 
@@ -240,7 +240,7 @@ export default function AdminDashboard() {
         },
         onSuccess: () => {
             setSetupMsg({ type: 'success', text: 'Game deleted.' });
-            queryClient.invalidateQueries(['admin-stalls']);
+            queryClient.invalidateQueries({ queryKey: ['admin-stalls'] });
         },
         onError: (err) => setSetupMsg({ type: 'error', text: err.response?.data?.error || 'Failed to delete game.' }),
     });
@@ -250,7 +250,6 @@ export default function AdminDashboard() {
         setSetupMsg(null);
         const body = { ...gameForm };
         if (!body.description) delete body.description;
-        if (!body.image_url) delete body.image_url;
         createGameMutation.mutate(body);
     };
 
@@ -277,7 +276,7 @@ export default function AdminDashboard() {
         onSuccess: (data) => {
             setSetupMsg({ type: 'success', text: `Tier "${data.name}" created successfully!` });
             setTierForm(prev => ({ ...prev, name: '', tries: '', price_inr: '', description: '' }));
-            queryClient.invalidateQueries(['admin-stalls']);
+            queryClient.invalidateQueries({ queryKey: ['admin-stalls'] });
         },
         onError: (err) => setSetupMsg({ type: 'error', text: err.response?.data?.error || 'Failed to create tier.' }),
     });
@@ -287,7 +286,7 @@ export default function AdminDashboard() {
             const { data } = await api.put(`/admin/tiers/${tierId}`, { is_active: !currentStatus });
             return data;
         },
-        onSuccess: () => queryClient.invalidateQueries(['admin-stalls']),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['admin-stalls'] }),
         onError: (err) => setSetupMsg({ type: 'error', text: err.response?.data?.error || 'Failed to update tier status.' }),
     });
 
@@ -298,7 +297,7 @@ export default function AdminDashboard() {
         },
         onSuccess: () => {
             setSetupMsg({ type: 'success', text: 'Tier deleted.' });
-            queryClient.invalidateQueries(['admin-stalls']);
+            queryClient.invalidateQueries({ queryKey: ['admin-stalls'] });
         },
         onError: (err) => setSetupMsg({ type: 'error', text: err.response?.data?.error || 'Failed to delete tier.' }),
     });
@@ -334,8 +333,8 @@ export default function AdminDashboard() {
 
     // Sync houseForm from API data using useEffect to avoid render-body side effects
     useEffect(() => {
-        if (houseConfigData && !houseForm) {
-            setHouseForm(houseConfigData.map(h => ({ ...h })));
+        if (houseConfigData) {
+            setHouseForm(prev => prev ?? houseConfigData.map(h => ({ ...h })));
         }
     }, [houseConfigData]);
 
@@ -346,7 +345,7 @@ export default function AdminDashboard() {
         },
         onSuccess: (data) => {
             setSetupMsg({ type: 'success', text: data.message });
-            queryClient.invalidateQueries(['house-config']);
+            queryClient.invalidateQueries({ queryKey: ['house-config'] });
         },
         onError: (err) => setSetupMsg({ type: 'error', text: err.response?.data?.error || 'Failed to update houses.' }),
     });
@@ -367,8 +366,8 @@ export default function AdminDashboard() {
         <div className="min-h-screen w-full pb-20">
             <Navbar />
 
-            <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8">
-                <h1 className="font-circus text-3xl mb-2" style={{ color: 'var(--color-cream)' }}>
+            <main className="max-w-7xl mx-auto px-3 sm:px-4 md:px-6 lg:px-8 mt-6 md:mt-8">
+                <h1 className="font-circus text-2xl md:text-3xl mb-2" style={{ color: 'var(--color-cream)' }}>
                     {isStallOwner ? 'Stall Owner Dashboard' : 'Admin Dashboard'}
                 </h1>
 
@@ -385,12 +384,12 @@ export default function AdminDashboard() {
                 )}
 
                 {/* Tabs */}
-                <div className="flex space-x-2 mb-8 mt-4 pb-2" style={{ borderBottom: '1px solid rgba(192,88,0,0.3)' }}>
+                <div className="flex overflow-x-auto gap-2 mb-6 md:mb-8 mt-4 pb-2 scrollbar-hide" style={{ borderBottom: '1px solid rgba(192,88,0,0.3)' }}>
                     {tabs.map(tab => (
                         <button
                             key={tab}
                             onClick={() => { setActiveTab(tab); setSetupMsg(null); }}
-                            className="px-4 py-2 rounded-t-lg font-medium capitalize transition-colors"
+                            className="px-3 sm:px-4 py-2 rounded-t-lg font-medium capitalize transition-colors whitespace-nowrap text-sm flex-shrink-0"
                             style={activeTab === tab
                                 ? { background: 'var(--color-primary-dark)', color: 'var(--color-cream)' }
                                 : { color: 'var(--color-cream-muted)', background: 'transparent' }
@@ -403,16 +402,16 @@ export default function AdminDashboard() {
 
                 {/* Transactions Tab */}
                 {activeTab === 'transactions' && (
-                    <div className="glass-panel rounded-2xl overflow-hidden animate-fade-in">
+                    <div className="glass-panel rounded-xl md:rounded-2xl overflow-hidden animate-fade-in">
                         {loadingTx ? (
-                            <div className="p-8 text-center" style={{ color: 'var(--color-cream-muted)' }}>Loading transactions...</div>
+                            <div className="p-6 md:p-8 text-center" style={{ color: 'var(--color-cream-muted)' }}>Loading transactions...</div>
                         ) : (
-                            <div className="overflow-x-auto w-full">
-                                <table className="w-full text-left border-collapse min-w-max">
+                            <div className="overflow-x-auto w-full -webkit-overflow-scrolling-touch">
+                                <table className="w-full text-left border-collapse" style={{ minWidth: '560px' }}>
                                     <thead>
                                         <tr style={{ background: 'rgba(28,15,5,0.7)', borderBottom: '1px solid rgba(192,88,0,0.25)' }}>
                                             {['TID', 'Student', 'Game / Tier', 'Amount', 'Status', 'Date'].map(h => (
-                                                <th key={h} className="p-4 text-sm font-semibold" style={{ color: 'var(--color-cream-muted)' }}>{h}</th>
+                                                <th key={h} className="p-2 sm:p-4 text-xs sm:text-sm font-semibold whitespace-nowrap" style={{ color: 'var(--color-cream-muted)' }}>{h}</th>
                                             ))}
                                         </tr>
                                     </thead>
@@ -427,24 +426,24 @@ export default function AdminDashboard() {
                                                         background: idx % 2 === 0 ? 'rgba(28,15,5,0.3)' : 'transparent',
                                                     }}
                                                 >
-                                                    <td className="p-4 font-mono text-xs" style={{ color: 'var(--color-cream-muted)' }}>
+                                                    <td className="p-2 sm:p-4 font-mono text-xs whitespace-nowrap" style={{ color: 'var(--color-cream-muted)' }}>
                                                         {tx.id?.substring(0, 8)}…
                                                     </td>
-                                                    <td className="p-4">
-                                                        <div className="font-medium" style={{ color: 'var(--color-cream)' }}>{tx.profiles?.name || tx.student_id_str || 'Unknown'}</div>
+                                                    <td className="p-2 sm:p-4">
+                                                        <div className="font-medium text-xs sm:text-sm whitespace-nowrap" style={{ color: 'var(--color-cream)' }}>{tx.profiles?.name || tx.student_id_str || 'Unknown'}</div>
                                                         <div className="text-xs" style={{ color: 'var(--color-primary)' }}>{tx.profiles?.student_id || tx.student_id_str}</div>
                                                     </td>
-                                                    <td className="p-4">
-                                                        <div className="text-sm font-medium" style={{ color: 'var(--color-cream)' }}>{tx.games?.name}</div>
+                                                    <td className="p-2 sm:p-4">
+                                                        <div className="text-xs sm:text-sm font-medium whitespace-nowrap" style={{ color: 'var(--color-cream)' }}>{tx.games?.name}</div>
                                                         <div className="text-xs" style={{ color: 'var(--color-cream-muted)' }}>{tx.tiers?.name}</div>
                                                     </td>
-                                                    <td className="p-4 font-bold" style={{ color: 'var(--color-primary)' }}>₹{tx.amount_paise / 100}</td>
-                                                    <td className="p-4">
+                                                    <td className="p-2 sm:p-4 font-bold whitespace-nowrap text-xs sm:text-sm" style={{ color: 'var(--color-primary)' }}>₹{tx.amount_paise / 100}</td>
+                                                    <td className="p-2 sm:p-4">
                                                         <span className="px-2 py-1 rounded text-xs font-bold" style={{ background: statusStyle.bg, color: statusStyle.color }}>
                                                             {tx.status}
                                                         </span>
                                                     </td>
-                                                    <td className="p-4 text-xs font-mono" style={{ color: 'var(--color-cream-muted)' }}>
+                                                    <td className="p-2 sm:p-4 text-xs font-mono whitespace-nowrap" style={{ color: 'var(--color-cream-muted)' }}>
                                                         <div className="flex items-center justify-between">
                                                             <span>{new Date(tx.created_at).toLocaleString()}</span>
                                                             {(tx.status === 'created' || tx.status === 'failed') && (
@@ -613,7 +612,6 @@ export default function AdminDashboard() {
                                         </select>
                                     </div>
                                     <InputField label="Game Name" value={gameForm.name} onChange={e => setGameForm(s => ({ ...s, name: e.target.value }))} placeholder="e.g. Balloon Dart" required />
-                                    <InputField label="Image URL (optional)" value={gameForm.image_url} onChange={e => setGameForm(s => ({ ...s, image_url: e.target.value }))} placeholder="https://..." />
                                     <div className="md:col-span-2">
                                         <InputField label="Description (optional)" value={gameForm.description} onChange={e => setGameForm(s => ({ ...s, description: e.target.value }))} placeholder="Game rules..." />
                                     </div>
@@ -868,11 +866,19 @@ export default function AdminDashboard() {
                                                 <div className="font-semibold" style={{ color: 'var(--color-cream)' }}>{s.name}</div>
                                                 <div className="text-xs font-mono mt-0.5" style={{ color: 'var(--color-cream-muted)' }}>{s.id}</div>
                                             </div>
-                                            <div className="flex items-center gap-3">
-                                                <span className="text-xs px-2 py-1 rounded font-medium"
-                                                    style={{ background: s.is_active ? 'rgba(34,197,94,0.15)' : 'rgba(239,68,68,0.15)', color: s.is_active ? '#4ade80' : '#f87171' }}>
-                                                    {s.is_active ? 'Active' : 'Inactive'}
-                                                </span>
+                                            <div className="flex items-center gap-2 sm:gap-3 flex-wrap justify-end">
+                                                <button
+                                                    onClick={() => toggleStallMutation.mutate({ stallId: s.id, currentStatus: s.is_active !== false })}
+                                                    disabled={toggleStallMutation.isPending}
+                                                    className="text-xs px-2 py-1 rounded font-medium transition-colors disabled:opacity-50"
+                                                    style={{
+                                                        background: s.is_active !== false ? 'rgba(34,197,94,0.15)' : 'rgba(234,179,8,0.15)',
+                                                        color: s.is_active !== false ? '#4ade80' : '#facc15',
+                                                        border: `1px solid ${s.is_active !== false ? 'rgba(34,197,94,0.3)' : 'rgba(234,179,8,0.3)'}`
+                                                    }}
+                                                >
+                                                    {s.is_active !== false ? 'Active' : 'Inactive'}
+                                                </button>
                                                 {isSuperAdmin && (
                                                     <button
                                                         onClick={() => handleDeleteStall(s.id, s.name)}

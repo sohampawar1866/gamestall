@@ -24,13 +24,13 @@ export default function HistoryPage() {
         <div className="min-h-screen pb-20">
             <Navbar />
 
-            <main className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 mt-12 animate-fade-in">
-                <div className="flex items-center justify-between mb-8 pb-4" style={{ borderBottom: '1px solid rgba(192,88,0,0.3)' }}>
+            <main className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 mt-6 md:mt-12 animate-fade-in">
+                <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between mb-6 md:mb-8 pb-4" style={{ borderBottom: '1px solid rgba(192,88,0,0.3)' }}>
                     <div>
-                        <h1 className="font-circus text-3xl md:text-4xl text-gradient">Transaction History</h1>
+                        <h1 className="font-circus text-2xl md:text-4xl text-gradient">Transaction History</h1>
                         <p className="text-sm mt-1" style={{ color: 'var(--color-cream-muted)' }}>View your past game stall payments.</p>
                     </div>
-                    <Link to="/" className="text-sm font-medium transition-colors" style={{ color: 'var(--color-primary)' }} onMouseEnter={e => e.currentTarget.style.color = '#fff'} onMouseLeave={e => e.currentTarget.style.color = 'var(--color-primary)'}>
+                    <Link to="/" className="text-sm font-medium transition-colors self-start sm:self-auto" style={{ color: 'var(--color-primary)' }} onMouseEnter={e => e.currentTarget.style.color = '#fff'} onMouseLeave={e => e.currentTarget.style.color = 'var(--color-primary)'}>
                         ← Back to Home
                     </Link>
                 </div>
@@ -78,24 +78,24 @@ export default function HistoryPage() {
                             const statusStyle = STATUS_COLORS[tx.status?.toLowerCase()] || STATUS_COLORS.default;
 
                             return (
-                                <div key={tx.id} className="glass-panel p-5 sm:p-6 rounded-2xl flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 transition-all hover:-translate-y-1" style={{ border: '1px solid rgba(192,88,0,0.25)' }}>
+                                <div key={tx.id} className="glass-panel p-4 sm:p-6 rounded-xl md:rounded-2xl flex flex-col gap-3 transition-all hover:-translate-y-1" style={{ border: '1px solid rgba(192,88,0,0.25)' }}>
                                     <div className="flex-1">
-                                        <div className="flex items-center gap-3 mb-1">
-                                            <h3 className="font-bold text-lg" style={{ color: 'var(--color-cream)' }}>{tx.game_name || 'Deleted Game'}</h3>
+                                        <div className="flex flex-wrap items-center gap-2 mb-1">
+                                            <h3 className="font-bold text-base md:text-lg" style={{ color: 'var(--color-cream)' }}>{tx.game_name || 'Deleted Game'}</h3>
                                             <span className="px-2.5 py-0.5 rounded-full text-xs font-bold tracking-wide" style={{ background: statusStyle.bg, color: statusStyle.color }}>
                                                 {statusStyle.label}
                                             </span>
                                         </div>
-                                        <p className="text-sm font-medium mb-2" style={{ color: 'var(--color-primary)' }}>
+                                        <p className="text-xs sm:text-sm font-medium mb-1" style={{ color: 'var(--color-primary)' }}>
                                             {tx.stall_name || 'Unknown Stall'} • <span style={{ color: 'var(--color-cream-muted)' }}>{tx.tier_name || 'Unknown Tier'}</span>
                                         </p>
                                         <p className="text-xs font-mono" style={{ color: 'rgba(253,251,212,0.4)' }}>
                                             ID: {tx.id.split('-')[0]}... • {new Date(tx.created_at).toLocaleString()}
                                         </p>
                                     </div>
-                                    <div className="text-right sm:text-center w-full sm:w-auto shrink-0 pt-3 sm:pt-0 sm:border-t-0 sm:pl-6 sm:border-l" style={{ borderTop: '1px solid rgba(192,88,0,0.15)' }}>
-                                        <p className="text-xs uppercase tracking-wider mb-1" style={{ color: 'var(--color-cream-muted)' }}>Amount</p>
-                                        <p className="text-2xl font-black" style={{ color: 'var(--color-cream)' }}>
+                                    <div className="flex items-center justify-between sm:flex-col sm:items-end border-t sm:border-t-0 sm:border-l pt-3 sm:pt-0 sm:pl-4 md:sm:pl-6" style={{ borderColor: 'rgba(192,88,0,0.15)' }}>
+                                        <p className="text-xs uppercase tracking-wider sm:mb-1" style={{ color: 'var(--color-cream-muted)' }}>Amount</p>
+                                        <p className="text-xl md:text-2xl font-black" style={{ color: 'var(--color-cream)' }}>
                                             ₹{(tx.amount_paise / 100).toFixed(2)}
                                         </p>
                                     </div>

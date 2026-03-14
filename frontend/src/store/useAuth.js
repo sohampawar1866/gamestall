@@ -25,7 +25,7 @@ export const useAuth = create((set) => ({
                 const payload = JSON.parse(atob(token.split('.')[1]));
                 role = payload.role;
                 if (!role) throw new Error('No role found in token');
-            } catch (_) {
+            } catch {
                 role = 'none'; // Fix: fail securely instead of defaulting to admin
             }
         }

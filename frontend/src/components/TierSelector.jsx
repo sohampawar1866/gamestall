@@ -28,13 +28,13 @@ export default function TierSelector({ game }) {
                         </div>
 
                         <div>
-                            <h4 className="text-xl font-bold mb-1" style={{ color: 'var(--color-cream)' }}>{tier.name}</h4>
-                            <p className="text-sm mb-6 min-h-[40px]" style={{ color: 'var(--color-cream-muted)' }}>{tier.description}</p>
+                            <h4 className="text-lg md:text-xl font-bold mb-1" style={{ color: 'var(--color-cream)' }}>{tier.name}</h4>
+                            <p className="text-xs md:text-sm mb-4 md:mb-6 min-h-[40px]" style={{ color: 'var(--color-cream-muted)' }}>{tier.description}</p>
                         </div>
 
                         <div className="flex items-center justify-between">
                             <div
-                                className="text-2xl font-black text-transparent bg-clip-text"
+                                className="text-xl md:text-2xl font-black text-transparent bg-clip-text"
                                 style={{ backgroundImage: 'linear-gradient(to right, #C05800, #FDFBD4)', WebkitBackgroundClip: 'text' }}
                             >
                                 ₹{tier.price_paise / 100}

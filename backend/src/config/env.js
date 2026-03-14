@@ -17,6 +17,7 @@ const envSchema = z.object({
   POINTS_PER_100_PAISE: z.string().transform(Number).default('1'),
   RATE_LIMIT_WINDOW_MS: z.string().transform(Number).default('60000'),
   RATE_LIMIT_MAX_REQUESTS: z.string().transform(Number).default('30'),
+  RATE_LIMIT_LOGIN_REQUESTS: z.string().transform(Number).default('100'),
   ADMIN_JWT_SECRET: z.string(),
   ALLOWED_ORIGINS: z.string(),
 });

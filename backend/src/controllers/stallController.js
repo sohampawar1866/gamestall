@@ -8,7 +8,7 @@ export const getStalls = async (req, res, next) => {
             .select(`
         id, name, description,
         games (
-          id, name, description, image_url,
+          id, name, description,
           tiers (
             id, name, tries, price_paise, description
           )
@@ -50,7 +50,7 @@ export const getStallById = async (req, res, next) => {
             .select(`
         id, name, description,
         games (
-          id, name, description, image_url,
+          id, name, description,
           tiers (
             id, name, tries, price_paise, description
           )

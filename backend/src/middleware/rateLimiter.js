@@ -13,7 +13,7 @@ export const apiLimiter = rateLimit({
 // Stricter limiter for sensitive endpoints like login
 export const loginLimiter = rateLimit({
     windowMs: 15 * 60 * 1000, // 15 minutes
-    max: 5, // 5 attempts per 15 minutes
+    max: env.RATE_LIMIT_LOGIN_REQUESTS,
     standardHeaders: true,
     legacyHeaders: false,
     message: { error: 'Too many login attempts, please try again after 15 minutes.' }

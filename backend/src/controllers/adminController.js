@@ -9,7 +9,13 @@ export const getAdminStalls = async (req, res, next) => {
     try {
         let query = supabase
             .from('stalls')
-            .select('*')
+            .select(`
+                *,
+                games(
+                    id, name, description, is_active, created_at,
+                    tiers(id, name, tries, price_paise, description, is_active)
+                )
+            `)
             .order('created_at', { ascending: false });
 
         if (req.admin.role === 'stall_owner') {
@@ -215,7 +221,8 @@ export const getTransactions = async (req, res, next) => {
             .from('orders')
             .select(`
         id, amount_paise, status, created_at, student_id_str, razorpay_order_id,
-        stalls(name), games(name), tiers(name)
+        stalls(name), games(name), tiers(name),
+        profiles:students!student_ref_id(name, student_id)
       `, { count: 'exact' })
             .order('created_at', { ascending: false })
             .range(start, start + limit - 1);
@@ -343,7 +350,7 @@ export const forceVerifyPayment = async (req, res, next) => {
             return res.status(403).json({ error: 'You can only sync orders from your own stall.' });
         }
 
-        if (order.status === 'captured' || order.status === 'paid') {
+        if (order.status === 'paid') {
             return res.status(400).json({ error: 'Order is already marked as paid' });
         }
 
@@ -392,10 +399,10 @@ export const createGame = async (req, res, next) => {
         if (req.admin.role === 'stall_owner') {
             return res.status(403).json({ error: 'Stall owners cannot create new games.' });
         }
-        const { stall_id, name, description, image_url } = req.body;
+        const { stall_id, name, description } = req.body;
         const { data, error } = await supabase
             .from('games')
-            .insert({ stall_id, name, description, image_url })
+            .insert({ stall_id, name, description })
             .select()
             .single();
 

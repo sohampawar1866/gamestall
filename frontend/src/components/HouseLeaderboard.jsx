@@ -45,11 +45,11 @@ export default function HouseLeaderboard() {
                 🏆 House Standings
             </h2>
 
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div className="grid grid-cols-1 min-[480px]:grid-cols-2 lg:grid-cols-4 gap-4">
                 {leaderboard?.map((house, idx) => {
                     const ci = typeof house.house === 'number' ? house.house % 4 : idx % 4;
                     const style = HOUSE_STYLES[ci];
-                    const { name, emoji, color } = getHouseInfo(ci);
+                    const { name, color } = getHouseInfo(ci);
                     const rank = idx + 1;
                     return (
                         <div

@@ -6,7 +6,6 @@ import { useAuth } from '../store/useAuth';
 export default function PaymentModal({ tier, game, onClose }) {
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
-    const [step, setStep] = useState('confirm');
     const navigate = useNavigate();
     const { student } = useAuth();
     const [idempotencyKey] = useState(() => crypto.randomUUID());
@@ -27,7 +26,6 @@ export default function PaymentModal({ tier, game, onClose }) {
         try {
             setLoading(true);
             setError('');
-            setStep('processing');
 
             const { data: orderData } = await api.post('/payments/create-order', {
                 tier_id: tier.id,
@@ -54,34 +52,31 @@ export default function PaymentModal({ tier, game, onClose }) {
                         }
                     } catch (err) {
                         setError(err.response?.data?.error || 'Payment verification failed');
-                        setStep('confirm');
                         setLoading(false);
                     }
                 },
                 prefill: { name: student?.name || '', email: student?.email || '' },
                 theme: { color: '#C05800' },
                 modal: {
-                    ondismiss: function () { setError('Payment window was closed by the user. Transaction cancelled.'); setLoading(false); setStep('confirm'); }
+                    ondismiss: function () { setError('Payment window was closed by the user. Transaction cancelled.'); setLoading(false); }
                 }
             };
 
             const rzp1 = new window.Razorpay(options);
             rzp1.on('payment.failed', function (response) {
                 setError(response.error.description);
-                setStep('confirm');
                 setLoading(false);
             });
             rzp1.open();
         } catch (err) {
             setError(err.response?.data?.error || 'Failed to initiate payment');
-            setStep('confirm');
             setLoading(false);
         }
     };
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 animate-fade-in" style={{ background: 'rgba(28,15,5,0.85)', backdropFilter: 'blur(8px)' }}>
-            <div className="glass-panel w-full max-w-md rounded-3xl p-8 relative shadow-2xl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 md:p-4 animate-fade-in" style={{ background: 'rgba(28,15,5,0.85)', backdropFilter: 'blur(8px)' }}>
+            <div className="glass-panel w-full max-w-md rounded-2xl md:rounded-3xl p-6 md:p-8 relative shadow-2xl max-h-[95vh] overflow-y-auto">
 
                 {!loading && (
                     <button
@@ -101,13 +96,13 @@ export default function PaymentModal({ tier, game, onClose }) {
                 </div>
 
                 {error && (
-                    <div className="bg-red-900/30 border border-red-500 text-red-200 p-3 rounded-xl mb-6 text-sm text-center">
+                    <div className="bg-red-900/30 border border-red-500 text-red-200 p-2 md:p-3 rounded-xl mb-4 md:mb-6 text-xs md:text-sm text-center">
                         {error}
                     </div>
                 )}
 
-                <div className="rounded-2xl p-6 mb-6" style={{ background: 'rgba(28,15,5,0.6)' }}>
-                    <div className="flex justify-between items-center mb-3">
+                <div className="rounded-xl md:rounded-2xl p-4 md:p-6 mb-6" style={{ background: 'rgba(28,15,5,0.6)' }}>
+                    <div className="flex justify-between items-center mb-2 md:mb-3">
                         <span style={{ color: 'var(--color-cream-muted)' }}>Tier Selected</span>
                         <span className="font-bold" style={{ color: 'var(--color-cream)' }}>{tier.name}</span>
                     </div>
