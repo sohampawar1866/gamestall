@@ -6,10 +6,16 @@ import { calculateHousePoints } from '../services/housePointsService.js';
 
 export const getAdminStalls = async (req, res, next) => {
     try {
-        const { data: stalls, error } = await supabase
+        let query = supabase
             .from('stalls')
             .select('*')
             .order('created_at', { ascending: false });
+
+        if (req.admin.role === 'stall_owner') {
+            query = query.eq('id', req.admin.stall_id);
+        }
+
+        const { data: stalls, error } = await query;
 
         if (error) throw error;
         res.json(stalls);
@@ -20,6 +26,10 @@ export const getAdminStalls = async (req, res, next) => {
 
 export const createStall = async (req, res, next) => {
     try {
+        if (req.admin.role === 'stall_owner') {
+            return res.status(403).json({ error: 'Stall owners cannot create new stalls.' });
+        }
+
         const { data, error } = await supabase
             .from('stalls')
             .insert(req.body)
@@ -52,7 +62,11 @@ export const getTransactions = async (req, res, next) => {
         if (req.query.status) {
             query = query.eq('status', req.query.status);
         }
-        if (req.query.stall_id) {
+
+        // Force filter by stall_id if the user is a stall_owner
+        if (req.admin.role === 'stall_owner') {
+            query = query.eq('stall_id', req.admin.stall_id);
+        } else if (req.query.stall_id) {
             query = query.eq('stall_id', req.query.stall_id);
         }
 
@@ -67,11 +81,16 @@ export const getTransactions = async (req, res, next) => {
 
 export const getRevenueReport = async (req, res, next) => {
     try {
-        const { data: allocations, error } = await supabase
+        let { data: allocations, error } = await supabase
             .from('stall_revenue_aggregation')
             .select('*');
 
         if (error) throw error;
+
+        // If stall_owner, isolate their allocations ONLY
+        if (req.admin.role === 'stall_owner') {
+            allocations = allocations.filter(a => a.stall_id === req.admin.stall_id);
+        }
 
         let totalCollected = 0;
         let totalOrganizer = 0;

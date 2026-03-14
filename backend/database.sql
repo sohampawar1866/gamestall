@@ -117,7 +117,8 @@ CREATE TABLE admins (
   id            UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   email         TEXT UNIQUE NOT NULL,
   password_hash TEXT NOT NULL,
-  role          TEXT NOT NULL DEFAULT 'admin' CHECK (role IN ('admin', 'superadmin')),
+  role          TEXT NOT NULL DEFAULT 'admin' CHECK (role IN ('admin', 'superadmin', 'stall_owner')),
+  stall_id      UUID REFERENCES stalls(id), -- Only populated if role is 'stall_owner'
   created_at    TIMESTAMPTZ DEFAULT now()
 );
 

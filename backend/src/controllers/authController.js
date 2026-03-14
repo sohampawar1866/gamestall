@@ -112,7 +112,7 @@ export const adminLogin = async (req, res, next) => {
         // Lookup admin in game stalls database
         const { data: admin, error } = await supabase
             .from('admins')
-            .select('id, email, password_hash, role')
+            .select('id, email, password_hash, role, stall_id')
             .eq('email', email)
             .single();
 
@@ -131,7 +131,8 @@ export const adminLogin = async (req, res, next) => {
             {
                 sub: admin.id,
                 email: admin.email,
-                role: admin.role
+                role: admin.role,
+                stall_id: admin.stall_id
             },
             env.ADMIN_JWT_SECRET,
             { expiresIn: env.JWT_EXPIRES_IN }

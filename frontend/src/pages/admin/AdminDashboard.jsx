@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import api from '../../utils/api';
 import Navbar from '../../components/Navbar';
+import { useAuth } from '../../store/useAuth';
 
 const STATUS_COLORS = {
     captured: { bg: 'rgba(34,197,94,0.15)', color: '#4ade80' },
@@ -13,6 +14,9 @@ export default function AdminDashboard() {
     const [activeTab, setActiveTab] = useState('transactions');
     const queryClient = useQueryClient();
     const [verifyingId, setVerifyingId] = useState(null);
+    const { student: adminUser } = useAuth();
+
+    const isStallOwner = adminUser?.role === 'stall_owner';
 
     const forceVerifyOrder = async (orderId) => {
         try {
@@ -53,7 +57,21 @@ export default function AdminDashboard() {
             <Navbar />
 
             <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8">
-                <h1 className="font-circus text-3xl mb-8" style={{ color: 'var(--color-cream)' }}>Admin Dashboard</h1>
+                <h1 className="font-circus text-3xl mb-2" style={{ color: 'var(--color-cream)' }}>
+                    {isStallOwner ? 'Stall Owner Dashboard' : 'Admin Dashboard'}
+                </h1>
+
+                {/* Stall Owner Identity Banner */}
+                {isStallOwner && (
+                    <div className="mb-6 p-4 rounded-xl glass-panel flex items-center gap-3"
+                        style={{ border: '1px solid rgba(74,222,128,0.35)', background: 'rgba(21,128,61,0.12)' }}>
+                        <span className="text-2xl">🏪</span>
+                        <div>
+                            <div className="font-bold" style={{ color: '#4ade80' }}>Logged in as Stall Owner</div>
+                            <div className="text-xs" style={{ color: 'var(--color-cream-muted)' }}>{adminUser?.email} — Data is scoped to your stall only.</div>
+                        </div>
+                    </div>
+                )}
 
                 {/* Tabs */}
                 <div className="flex space-x-2 mb-8 pb-2" style={{ borderBottom: '1px solid rgba(192,88,0,0.3)' }}>

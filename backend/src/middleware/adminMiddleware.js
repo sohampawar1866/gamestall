@@ -13,8 +13,8 @@ export const requireAdmin = async (req, res, next) => {
         // Use ADMIN_JWT_SECRET
         const decoded = jwt.verify(token, env.ADMIN_JWT_SECRET);
 
-        // Check if role is admin or superadmin
-        if (decoded.role !== 'admin' && decoded.role !== 'superadmin') {
+        // Check if role is admin, superadmin, or stall_owner
+        if (decoded.role !== 'admin' && decoded.role !== 'superadmin' && decoded.role !== 'stall_owner') {
             return res.status(403).json({ error: 'Forbidden: Insufficient permissions' });
         }
 
