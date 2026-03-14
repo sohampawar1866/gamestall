@@ -18,6 +18,15 @@ const ProtectedRoute = ({ children }) => {
   return token ? children : <Navigate to="/login" replace />;
 };
 
+// Prevent already-logged-in users from accessing login pages
+const GuestOnlyRoute = ({ children, adminRoute = false }) => {
+  const { token, isAdmin } = useAuth();
+  if (!token) return children;
+  if (adminRoute && isAdmin) return <Navigate to="/admin" replace />;
+  if (!adminRoute && !isAdmin && token) return <Navigate to="/" replace />;
+  return children;
+};
+
 function RequireAdmin({ children }) {
   const { token, isAdmin } = useAuth();
   if (!token || !isAdmin) return <Navigate to="/admin/login" />;
@@ -47,8 +56,8 @@ function App() {
           <GlobalAuthListener />
           <div className="min-h-screen text-white flex flex-col items-center">
             <Routes>
-              <Route path="/login" element={<LoginPage />} />
-              <Route path="/admin/login" element={<LoginPage adminMode />} />
+              <Route path="/login" element={<GuestOnlyRoute><LoginPage /></GuestOnlyRoute>} />
+              <Route path="/admin/login" element={<GuestOnlyRoute adminRoute><LoginPage adminMode /></GuestOnlyRoute>} />
               <Route path="/" element={<ProtectedRoute><HomePage /></ProtectedRoute>} />
               <Route path="/stall/:id" element={<ProtectedRoute><StallPage /></ProtectedRoute>} />
               <Route path="/receipt" element={<ProtectedRoute><ReceiptPage /></ProtectedRoute>} />

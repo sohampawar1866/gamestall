@@ -3,6 +3,7 @@ import { supabase } from '../config/supabase.js';
 import { createRazorpayOrder, verifyRazorpaySignature } from '../services/paymentService.js';
 import { calculateHousePoints } from '../services/housePointsService.js';
 import { calculateRevenueShares } from '../services/revenueService.js';
+import { env } from '../config/env.js';
 
 export const createOrder = async (req, res, next) => {
     try {
@@ -201,7 +202,20 @@ export const getMyHistory = async (req, res, next) => {
             created_at: o.created_at
         }));
 
-        res.json(formatted);
+        const { data: paymentsData, error: paymentsError } = await supabase
+            .from('payments')
+            .select('house_points_awarded, orders!inner(student_ref_id, status)')
+            .eq('orders.student_ref_id', student.sub)
+
+        if (paymentsError) throw new Error(paymentsError.message);
+
+        // Sum up total points from valid paid payments
+        const total_points_contributed = paymentsData.reduce((sum, p) => sum + (p.house_points_awarded || 0), 0);
+
+        res.json({
+            total_points_contributed,
+            history: formatted
+        });
     } catch (error) {
         next(error);
     }

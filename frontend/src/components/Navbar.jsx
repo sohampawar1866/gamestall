@@ -8,7 +8,7 @@ export default function Navbar() {
 
     const handleLogout = async () => {
         logout();
-        navigate('/login');
+        navigate(isAdmin ? '/admin/login' : '/login');
     };
 
     return (

@@ -18,11 +18,20 @@ export const useAuth = create((set) => ({
     },
 
     setAdminLogin: (admin, token) => {
-        localStorage.setItem('admin', JSON.stringify(admin));
+        // Decode role from the token to store correctly
+        let role = admin.role;
+        if (!role) {
+            try {
+                const payload = JSON.parse(atob(token.split('.')[1]));
+                role = payload.role;
+            } catch (_) { role = 'admin'; }
+        }
+        const adminWithRole = { ...admin, role };
+        localStorage.setItem('admin', JSON.stringify(adminWithRole));
         localStorage.setItem('token', token);
         localStorage.setItem('isAdmin', 'true');
         localStorage.removeItem('student');
-        set({ student: admin, token, isAdmin: true });
+        set({ student: adminWithRole, token, isAdmin: true });
     },
 
     logout: () => {
