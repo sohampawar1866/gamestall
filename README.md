@@ -44,13 +44,19 @@ npm run update:deps  # Forces an update to the latest minor/patch versions of al
 
 ### Deployment & Build Process
 **Frontend (Vite + React)**:  
-The frontend requires a build step to bundle the Javascript and CSS for production.
+The recommended way to deploy the frontend on platforms like Vercel or Netlify is to connect your Git repository directly:
+1. Push your project to GitHub/GitLab.
+2. Connect the repository to your Vercel/Netlify account.
+3. Configure the required frontend environment variables (`VITE_API_BASE_URL`, `VITE_RAZORPAY_KEY_ID`, `VITE_GOOGLE_CLIENT_ID`) in the platform's project settings.
+4. The platform will automatically run the build command (`npm run build`) and host the output `dist/` folder.
+
+*Manual Build (if not using automated deployments):*
 ```bash
 cd frontend
 npm install
 npm run build
 ```
-This generates a `dist/` folder which can be hosted on static platforms like Vercel, Netlify, or AWS S3.
+This generates a `dist/` folder containing the static production assets.
 
 **Backend (Node.js ES Modules)**:  
 The Node API **does not require a build step**. It runs the raw JavaScript natively. Simply install the dependencies and execute the entry point.

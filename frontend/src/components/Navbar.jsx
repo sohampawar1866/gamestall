@@ -15,8 +15,13 @@ export default function Navbar() {
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div className="flex items-center justify-between h-16">
 
-                    {/* Brand — circus font for the name */}
+                    {/* Brand — logo + circus font for the name */}
                     <Link to={isAdmin ? '/admin' : '/'} className="flex items-center gap-2">
+                        <img
+                            src="/logo.png"
+                            alt="Abhivyakti Games Logo"
+                            style={{ height: '36px', width: '36px', objectFit: 'contain' }}
+                        />
                         <span className="font-circus text-base sm:text-xl tracking-wide" style={{ color: 'var(--color-cream)' }}>
                             Abhivyakti <span style={{ color: 'var(--color-primary)' }}>Games</span>
                         </span>
