@@ -14,7 +14,7 @@ const STATUS_COLORS = {
 
 export default function HistoryPage() {
     useEffect(() => {
-        document.title = 'Transaction History: Abhivyakti';
+        document.title = 'Abhivyakti: Transaction History';
     }, []);
 
     const { data: historyData, isLoading, error } = useQuery({

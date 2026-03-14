@@ -18,9 +18,9 @@ export default function StallPage() {
 
     useEffect(() => {
         if (stall?.name) {
-            document.title = `${stall.name}: Abhivyakti`;
+            document.title = `Abhivyakti: ${stall.name}`;
         } else {
-            document.title = 'Loading…: Abhivyakti';
+            document.title = 'Abhivyakti: Loading…';
         }
     }, [stall]);
 

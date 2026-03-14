@@ -7,7 +7,7 @@ export default function ReceiptPage() {
     const receipt = location.state?.receipt;
 
     useEffect(() => {
-        document.title = 'Payment Receipt: Abhivyakti';
+        document.title = 'Abhivyakti: Payment Receipt';
     }, []);
 
     if (!receipt) return <Navigate to="/" replace />;

@@ -17,7 +17,7 @@ export default function HomePage() {
     const { student, isAdmin } = useAuth();
 
     useEffect(() => {
-        document.title = 'Game Stalls: Abhivyakti';
+        document.title = 'Abhivyakti: Game Stalls';
     }, []);
 
     const { data: houseConfig } = useQuery({

@@ -362,8 +362,8 @@ export default function AdminDashboard() {
 
     useEffect(() => {
         document.title = isStallOwner
-            ? 'Stall Owner Dashboard: Abhivyakti'
-            : 'Admin Dashboard: Abhivyakti';
+            ? 'Abhivyakti: Stall Owner Dashboard'
+            : 'Abhivyakti: Admin Dashboard';
     }, [isStallOwner]);
 
     const tabs = isStallOwner ? ['transactions', 'revenue'] : ['transactions', 'revenue', 'setup'];
