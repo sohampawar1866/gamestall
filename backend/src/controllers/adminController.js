@@ -1,5 +1,8 @@
 import { supabase } from '../config/supabase.js';
 import { clearStallCache } from './stallController.js';
+import { razorpay } from '../config/razorpay.js';
+import { calculateRevenueShares } from '../services/revenueService.js';
+import { calculateHousePoints } from '../services/housePointsService.js';
 
 export const getAdminStalls = async (req, res, next) => {
     try {
@@ -98,6 +101,60 @@ export const getHouseLeaderboard = async (req, res, next) => {
 
         if (error) throw error;
         res.json(data);
+    } catch (err) {
+        next(err);
+    }
+};
+
+export const forceVerifyPayment = async (req, res, next) => {
+    try {
+        const { order_id } = req.params;
+
+        const { data: order, error: orderError } = await supabase
+            .from('orders')
+            .select('*')
+            .eq('id', order_id)
+            .single();
+
+        if (orderError || !order) {
+            return res.status(404).json({ error: 'Order not found' });
+        }
+
+        if (order.status === 'captured' || order.status === 'paid') {
+            return res.status(400).json({ error: 'Order is already marked as paid' });
+        }
+
+        if (!order.razorpay_order_id) {
+            return res.status(400).json({ error: 'Order does not have a Razorpay Order ID to check.' });
+        }
+
+        const payments = await razorpay.orders.fetchPayments(order.razorpay_order_id);
+        const capturedPayment = payments.items.find(p => p.status === 'captured');
+
+        if (!capturedPayment) {
+            return res.status(400).json({
+                error: 'No successful payment found on Razorpay for this order.',
+                razorpay_latest_status: payments.items.length > 0 ? payments.items[0].status : 'none'
+            });
+        }
+
+        const { organizerSharePaise, stallOwnerSharePaise } = calculateRevenueShares(order.amount_paise);
+        const points = calculateHousePoints(order.amount_paise);
+
+        const { error: rpcError } = await supabase.rpc('verify_payment_transaction', {
+            p_order_id: order.id,
+            p_razorpay_payment_id: capturedPayment.id,
+            p_razorpay_signature: 'manual_admin_sync',
+            p_amount_paise: order.amount_paise,
+            p_stall_owner_share_paise: stallOwnerSharePaise,
+            p_organizer_share_paise: organizerSharePaise,
+            p_house: order.house,
+            p_house_points: points
+        });
+
+        if (rpcError) throw rpcError;
+
+        res.json({ success: true, message: 'Order manually synced from Razorpay.' });
     } catch (err) {
         next(err);
     }

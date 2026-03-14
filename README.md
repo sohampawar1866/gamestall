@@ -14,8 +14,9 @@ Please refer to the `STRUCTURE.md` file for an outline of the repository logic a
 ### Environment Setup
 1. Create a `.env` in the `backend/` mirroring the required environment variables (see `backend/config/env.js`).
 2. Create a `.env` in the `frontend/` containing:
-   - `VITE_API_URL`
+   - `VITE_API_BASE_URL`
    - `VITE_RAZORPAY_KEY_ID`
+   - `VITE_GOOGLE_CLIENT_ID`
 3. Execute the SQL schema (`backend/database.sql`) in your Supabase project.
 
 ### Running Locally

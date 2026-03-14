@@ -4,16 +4,16 @@ The Abhivyakti Game Stalls platform uses a monorepo setup, strictly splitting th
 
 ## directory: `/backend`
 Node.js + Express REST API managing the application's business logic, state mutations, and payment verifications. 
-- **`src/config/`**: Sets up DB clients, standardizes environment variables using Zod, handles Razorpay SDK configurations.
+- **`src/config/`**: Sets up DB clients, standardizes environment variables using Zod, handles Razorpay SDK configurations, and initializes the Google OAuth2Client.
 - **`src/middleware/`**: Handles authentication (JWT verification), admin access roles, error handling, and express rate limits.
-- **`src/controllers/`**: Extracts data from requests and passes it to services, mapping responses back to HTTP.
+- **`src/controllers/`**: Extracts data from requests and passes it to services. Includes the `googleLogin` controller which auto-registers students using Google ID tokens.
 - **`src/services/`**: The core business logic layer. Handles computing revenue cuts, determining house points, verifying razorpay payload signatures, etc.
 - **`src/routes/`**: Simple mapping of endpoints to the correct middleware + controller.
 
 ## directory: `/frontend`
 React single-page-application built heavily on modern hooks architecture and a custom design system.
-- **`src/components/`**: Reusable generic pieces of the UI like navbars, stall lists, payment modals.
-- **`src/pages/`**: Routable views connecting different components together components (e.g. `HomePage`, `StallPage`).
+- **`src/components/`**: Reusable generic pieces of the UI like navbars, stall lists, payment modals, and the Google Login button wrapper.
+- **`src/pages/`**: Routable views connecting different components together (e.g. `HomePage`, `StallPage`, `LoginPage`).
 - **`src/store/`**: Global state management powered by Zustand (e.g. tracking the authenticated student JWT token & auth state).
 - **`src/utils/`**: Shared helpers. Includes standard pre-configured Axios instances intercepting outgoing requests to attach Bearer tokens.
 

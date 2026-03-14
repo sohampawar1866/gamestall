@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import api from '../../utils/api';
 import Navbar from '../../components/Navbar';
 
@@ -11,6 +11,22 @@ const STATUS_COLORS = {
 
 export default function AdminDashboard() {
     const [activeTab, setActiveTab] = useState('transactions');
+    const queryClient = useQueryClient();
+    const [verifyingId, setVerifyingId] = useState(null);
+
+    const forceVerifyOrder = async (orderId) => {
+        try {
+            setVerifyingId(orderId);
+            const { data } = await api.post(`/admin/force-verify/${orderId}`);
+            alert(data.message || 'Successfully manually synced from Razorpay.');
+            queryClient.invalidateQueries(['admin-transactions']);
+            queryClient.invalidateQueries(['admin-revenue']);
+        } catch (error) {
+            alert(error.response?.data?.error || 'Failed to force verify order.');
+        } finally {
+            setVerifyingId(null);
+        }
+    };
 
     const { data: transactions, isLoading: loadingTx } = useQuery({
         queryKey: ['admin-transactions'],
@@ -99,8 +115,26 @@ export default function AdminDashboard() {
                                                             {tx.status}
                                                         </span>
                                                     </td>
-                                                    <td className="p-4 text-xs" style={{ color: 'var(--color-cream-muted)' }}>
-                                                        {new Date(tx.created_at).toLocaleString()}
+                                                    <td className="p-4 text-xs font-mono" style={{ color: 'var(--color-cream-muted)' }}>
+                                                        <div className="flex items-center justify-between">
+                                                            <span>{new Date(tx.created_at).toLocaleString()}</span>
+                                                            {(tx.status === 'created' || tx.status === 'failed') && (
+                                                                <button
+                                                                    onClick={() => forceVerifyOrder(tx.id)}
+                                                                    disabled={verifyingId === tx.id}
+                                                                    className="ml-3 px-2 py-1 rounded-md text-[10px] uppercase font-bold tracking-wider transition-colors disabled:opacity-50"
+                                                                    style={{
+                                                                        background: 'rgba(192,88,0,0.15)',
+                                                                        color: 'var(--color-primary)',
+                                                                        border: '1px solid rgba(192,88,0,0.4)',
+                                                                    }}
+                                                                    onMouseEnter={e => { if (verifyingId !== tx.id) { e.currentTarget.style.color = '#fff'; e.currentTarget.style.background = 'rgba(192,88,0,0.4)'; } }}
+                                                                    onMouseLeave={e => { if (verifyingId !== tx.id) { e.currentTarget.style.color = 'var(--color-primary)'; e.currentTarget.style.background = 'rgba(192,88,0,0.15)'; } }}
+                                                                >
+                                                                    {verifyingId === tx.id ? '...' : 'Sync'}
+                                                                </button>
+                                                            )}
+                                                        </div>
                                                     </td>
                                                 </tr>
                                             );

@@ -1,0 +1,98 @@
+import { useQuery } from '@tanstack/react-query';
+import { Link } from 'react-router-dom';
+import api from '../utils/api';
+import Navbar from '../components/Navbar';
+
+const STATUS_COLORS = {
+    captured: { bg: 'rgba(34,197,94,0.15)', color: '#4ade80', label: 'Paid' },
+    paid: { bg: 'rgba(34,197,94,0.15)', color: '#4ade80', label: 'Paid' },
+    failed: { bg: 'rgba(239,68,68,0.15)', color: '#f87171', label: 'Failed' },
+    created: { bg: 'rgba(234,179,8,0.15)', color: '#facc15', label: 'Pending' },
+    default: { bg: 'rgba(255,255,255,0.1)', color: '#ccc', label: 'Unknown' },
+};
+
+export default function HistoryPage() {
+    const { data: history, isLoading, error } = useQuery({
+        queryKey: ['my-history'],
+        queryFn: async () => {
+            const { data } = await api.get('/payments/my-history');
+            return data;
+        },
+    });
+
+    return (
+        <div className="min-h-screen pb-20">
+            <Navbar />
+
+            <main className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 mt-12 animate-fade-in">
+                <div className="flex items-center justify-between mb-8 pb-4" style={{ borderBottom: '1px solid rgba(192,88,0,0.3)' }}>
+                    <div>
+                        <h1 className="font-circus text-3xl md:text-4xl text-gradient">Transaction History</h1>
+                        <p className="text-sm mt-1" style={{ color: 'var(--color-cream-muted)' }}>View your past game stall payments.</p>
+                    </div>
+                    <Link to="/" className="text-sm font-medium transition-colors" style={{ color: 'var(--color-primary)' }} onMouseEnter={e => e.currentTarget.style.color = '#fff'} onMouseLeave={e => e.currentTarget.style.color = 'var(--color-primary)'}>
+                        ← Back to Home
+                    </Link>
+                </div>
+
+                {isLoading && (
+                    <div className="flex flex-col gap-4">
+                        {[1, 2, 3].map(i => (
+                            <div key={i} className="h-24 glass-panel rounded-2xl w-full animate-pulse" style={{ background: 'rgba(28,15,5,0.4)' }}></div>
+                        ))}
+                    </div>
+                )}
+
+                {error && (
+                    <div className="p-6 rounded-2xl text-center glass-panel" style={{ border: '1px solid rgba(239,68,68,0.4)' }}>
+                        <p style={{ color: '#f87171' }}>Failed to load history. Please try again later.</p>
+                    </div>
+                )}
+
+                {!isLoading && !error && history?.length === 0 && (
+                    <div className="p-10 text-center glass-panel rounded-3xl" style={{ border: '1px solid rgba(192,88,0,0.2)' }}>
+                        <div className="text-4xl mb-4">🎫</div>
+                        <h3 className="text-xl font-bold mb-2" style={{ color: 'var(--color-cream)' }}>No Transactions Yet</h3>
+                        <p className="mb-6" style={{ color: 'var(--color-cream-muted)' }}>You haven't purchased any game stall tickets.</p>
+                        <Link to="/" className="inline-block font-bold py-3 px-8 rounded-xl transition-all active:scale-95" style={{ background: 'linear-gradient(135deg, var(--color-primary-dark), var(--color-primary))', color: 'var(--color-cream)' }}>
+                            Explore Stalls
+                        </Link>
+                    </div>
+                )}
+
+                {!isLoading && history?.length > 0 && (
+                    <div className="space-y-4">
+                        {history.map((tx) => {
+                            const statusStyle = STATUS_COLORS[tx.status?.toLowerCase()] || STATUS_COLORS.default;
+
+                            return (
+                                <div key={tx.id} className="glass-panel p-5 sm:p-6 rounded-2xl flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 transition-all hover:-translate-y-1" style={{ border: '1px solid rgba(192,88,0,0.25)' }}>
+                                    <div className="flex-1">
+                                        <div className="flex items-center gap-3 mb-1">
+                                            <h3 className="font-bold text-lg" style={{ color: 'var(--color-cream)' }}>{tx.game_name || 'Deleted Game'}</h3>
+                                            <span className="px-2.5 py-0.5 rounded-full text-xs font-bold tracking-wide" style={{ background: statusStyle.bg, color: statusStyle.color }}>
+                                                {statusStyle.label}
+                                            </span>
+                                        </div>
+                                        <p className="text-sm font-medium mb-2" style={{ color: 'var(--color-primary)' }}>
+                                            {tx.stall_name || 'Unknown Stall'} • <span style={{ color: 'var(--color-cream-muted)' }}>{tx.tier_name || 'Unknown Tier'}</span>
+                                        </p>
+                                        <p className="text-xs font-mono" style={{ color: 'rgba(253,251,212,0.4)' }}>
+                                            ID: {tx.id.split('-')[0]}... • {new Date(tx.created_at).toLocaleString()}
+                                        </p>
+                                    </div>
+                                    <div className="text-right sm:text-center w-full sm:w-auto shrink-0 pt-3 sm:pt-0 sm:border-t-0 sm:pl-6 sm:border-l" style={{ borderTop: '1px solid rgba(192,88,0,0.15)' }}>
+                                        <p className="text-xs uppercase tracking-wider mb-1" style={{ color: 'var(--color-cream-muted)' }}>Amount</p>
+                                        <p className="text-2xl font-black" style={{ color: 'var(--color-cream)' }}>
+                                            ₹{(tx.amount_paise / 100).toFixed(2)}
+                                        </p>
+                                    </div>
+                                </div>
+                            );
+                        })}
+                    </div>
+                )}
+            </main>
+        </div>
+    );
+}

@@ -36,19 +36,36 @@ export default function Navbar() {
                                     </p>
                                 )}
                             </div>
-                            <button
-                                onClick={handleLogout}
-                                className="px-4 py-2 rounded-lg text-sm font-medium transition-colors"
-                                style={{
-                                    background: 'rgba(28,15,5,0.6)',
-                                    border: '1px solid rgba(192,88,0,0.4)',
-                                    color: 'var(--color-cream-muted)',
-                                }}
-                                onMouseEnter={e => { e.currentTarget.style.color = 'var(--color-cream)'; e.currentTarget.style.borderColor = 'rgba(192,88,0,0.8)'; }}
-                                onMouseLeave={e => { e.currentTarget.style.color = 'var(--color-cream-muted)'; e.currentTarget.style.borderColor = 'rgba(192,88,0,0.4)'; }}
-                            >
-                                Logout
-                            </button>
+                            <div className="flex gap-2">
+                                {!isAdmin && (
+                                    <button
+                                        onClick={() => navigate('/history')}
+                                        className="px-4 py-2 rounded-lg text-sm font-medium transition-colors"
+                                        style={{
+                                            background: 'rgba(192,88,0,0.15)',
+                                            border: '1px solid rgba(192,88,0,0.4)',
+                                            color: 'var(--color-primary)',
+                                        }}
+                                        onMouseEnter={e => { e.currentTarget.style.color = '#fff'; e.currentTarget.style.background = 'rgba(192,88,0,0.3)'; }}
+                                        onMouseLeave={e => { e.currentTarget.style.color = 'var(--color-primary)'; e.currentTarget.style.background = 'rgba(192,88,0,0.15)'; }}
+                                    >
+                                        My History
+                                    </button>
+                                )}
+                                <button
+                                    onClick={handleLogout}
+                                    className="px-4 py-2 rounded-lg text-sm font-medium transition-colors"
+                                    style={{
+                                        background: 'rgba(28,15,5,0.6)',
+                                        border: '1px solid rgba(192,88,0,0.4)',
+                                        color: 'var(--color-cream-muted)',
+                                    }}
+                                    onMouseEnter={e => { e.currentTarget.style.color = 'var(--color-cream)'; e.currentTarget.style.borderColor = 'rgba(192,88,0,0.8)'; }}
+                                    onMouseLeave={e => { e.currentTarget.style.color = 'var(--color-cream-muted)'; e.currentTarget.style.borderColor = 'rgba(192,88,0,0.4)'; }}
+                                >
+                                    Logout
+                                </button>
+                            </div>
                         </div>
                     )}
                 </div>

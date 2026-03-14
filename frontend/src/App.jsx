@@ -1,4 +1,6 @@
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import React, { useEffect } from 'react';
+import { BrowserRouter, Routes, Route, Navigate, useNavigate } from 'react-router-dom';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useAuth } from './store/useAuth';
 import { GoogleOAuthProvider } from '@react-oauth/google';
 
@@ -7,6 +9,7 @@ import LoginPage from './pages/LoginPage';
 import HomePage from './pages/HomePage';
 import StallPage from './pages/StallPage';
 import ReceiptPage from './pages/ReceiptPage';
+import HistoryPage from './pages/HistoryPage';
 import AdminDashboard from './pages/admin/AdminDashboard';
 
 // Simple Route Guards
@@ -15,28 +18,47 @@ const ProtectedRoute = ({ children }) => {
   return token ? children : <Navigate to="/login" replace />;
 };
 
-const AdminRoute = ({ children }) => {
+function RequireAdmin({ children }) {
   const { token, isAdmin } = useAuth();
-  return (token && isAdmin) ? children : <Navigate to="/admin/login" replace />;
-};
+  if (!token || !isAdmin) return <Navigate to="/admin/login" />;
+  return children;
+}
+
+function GlobalAuthListener() {
+  const navigate = useNavigate();
+  useEffect(() => {
+    const handleAuthExpired = () => {
+      navigate('/login');
+    };
+    window.addEventListener('auth:expired', handleAuthExpired);
+    return () => window.removeEventListener('auth:expired', handleAuthExpired);
+  }, [navigate]);
+
+  return null;
+}
+
+const queryClient = new QueryClient();
 
 function App() {
   return (
     <GoogleOAuthProvider clientId={import.meta.env.VITE_GOOGLE_CLIENT_ID || 'your_google_client_id_here'}>
-      <BrowserRouter>
-        <div className="min-h-screen text-white flex flex-col items-center">
-          <Routes>
-            <Route path="/login" element={<LoginPage />} />
-            <Route path="/admin/login" element={<LoginPage adminMode />} />
+      <QueryClientProvider client={queryClient}>
+        <BrowserRouter>
+          <GlobalAuthListener />
+          <div className="min-h-screen text-white flex flex-col items-center">
+            <Routes>
+              <Route path="/login" element={<LoginPage />} />
+              <Route path="/admin/login" element={<LoginPage adminMode />} />
+              <Route path="/" element={<ProtectedRoute><HomePage /></ProtectedRoute>} />
+              <Route path="/stall/:id" element={<ProtectedRoute><StallPage /></ProtectedRoute>} />
+              <Route path="/receipt" element={<ProtectedRoute><ReceiptPage /></ProtectedRoute>} />
+              <Route path="/history" element={<ProtectedRoute><HistoryPage /></ProtectedRoute>} />
 
-            <Route path="/" element={<ProtectedRoute><HomePage /></ProtectedRoute>} />
-            <Route path="/stall/:id" element={<ProtectedRoute><StallPage /></ProtectedRoute>} />
-            <Route path="/receipt" element={<ProtectedRoute><ReceiptPage /></ProtectedRoute>} />
-
-            <Route path="/admin" element={<AdminRoute><AdminDashboard /></AdminRoute>} />
-          </Routes>
-        </div>
-      </BrowserRouter>
+              <Route path="/admin" element={<RequireAdmin><AdminDashboard /></RequireAdmin>} />
+            </Routes>
+          </div>
+        </BrowserRouter>
+      </QueryClientProvider>
     </GoogleOAuthProvider>
   );
 }

@@ -22,7 +22,7 @@ api.interceptors.response.use(
         if (error.response?.status === 401) {
             if (error.response?.data?.error === 'Session expired' || error.response?.data?.error === 'Invalid token') {
                 useAuth.getState().logout();
-                window.location.href = '/login';
+                window.dispatchEvent(new Event('auth:expired'));
             }
         }
         return Promise.reject(error);

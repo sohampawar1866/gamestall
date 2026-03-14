@@ -61,7 +61,7 @@ export default function PaymentModal({ tier, game, onClose }) {
                 prefill: { name: student?.name || '', email: student?.email || '' },
                 theme: { color: '#C05800' },
                 modal: {
-                    ondismiss: function () { setLoading(false); setStep('confirm'); }
+                    ondismiss: function () { setError('Payment window was closed by the user. Transaction cancelled.'); setLoading(false); setStep('confirm'); }
                 }
             };
 
