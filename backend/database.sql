@@ -9,8 +9,8 @@ CREATE TABLE students (
   name TEXT NOT NULL,
   email TEXT UNIQUE NOT NULL,
   password_hash TEXT NOT NULL,
-  student_id TEXT UNIQUE NOT NULL, -- BTID or ABID
-  id_type TEXT NOT NULL CHECK (id_type IN ('BTID', 'ABID')),
+  student_id TEXT UNIQUE NOT NULL, -- BTID or GAMEID
+  id_type TEXT NOT NULL CHECK (id_type IN ('BTID', 'GAMEID')),
   house INTEGER NOT NULL CHECK (house >= 0 AND house <= 3),
   created_at TIMESTAMPTZ DEFAULT now()
 );
@@ -65,7 +65,7 @@ CREATE TABLE orders (
   id                  UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   razorpay_order_id   TEXT UNIQUE NOT NULL,   -- from Razorpay API
   student_ref_id      UUID NOT NULL REFERENCES students(id), -- references internal students table
-  student_id_str      TEXT NOT NULL,           -- BTID or ABID string
+  student_id_str      TEXT NOT NULL,           -- BTID or GAMEID string
   tier_id             UUID NOT NULL REFERENCES tiers(id),
   game_id             UUID NOT NULL REFERENCES games(id),
   stall_id            UUID NOT NULL REFERENCES stalls(id),

@@ -37,16 +37,16 @@ export const googleLogin = async (req, res, next) => {
         // Auto-signup logic for new users
         if (!student) {
             const isIIITN = email.endsWith('@iiitn.ac.in');
-            const id_type = isIIITN ? 'BTID' : 'ABID';
+            const id_type = isIIITN ? 'BTID' : 'GAMEID';
 
             let student_id;
             if (isIIITN) {
                 student_id = email.split('@')[0].toUpperCase();
             } else {
-                // Guarantee a unique ABID by checking against the database
+                // Guarantee a unique GAMEID by checking against the database
                 let isUnique = false;
                 while (!isUnique) {
-                    const candidate_id = 'ABID-' + Math.random().toString(36).substring(2, 8).toUpperCase();
+                    const candidate_id = 'GAMEID-' + Math.random().toString(36).substring(2, 8).toUpperCase();
 
                     const { data: existingHost } = await supabase
                         .from('students')
