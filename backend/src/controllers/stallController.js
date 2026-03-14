@@ -25,9 +25,14 @@ export const getStalls = async (req, res, next) => {
         // Filter out games that might be empty or inactive
         const cleanedStalls = stalls.map(stall => ({
             ...stall,
-            // Supabase nested queries filter the child nodes but still return the parent
-            // We need to filter out games that were matched but returned empty or null by RLS/filters
-            games: stall.games.filter(g => g !== null)
+            games: stall.games
+                .filter(g => g !== null)
+                .map(game => ({
+                    ...game,
+                    // Also filter inactive tiers within each game
+                    tiers: (game.tiers || []).filter(t => t !== null && t.is_active !== false)
+                }))
+                .filter(game => game.tiers.length > 0) // Hide games with no active tiers
         }));
 
         res.json(cleanedStalls);
@@ -59,7 +64,13 @@ export const getStallById = async (req, res, next) => {
             return res.status(404).json({ error: 'Stall not found' });
         }
 
-        stall.games = stall.games.filter(g => g !== null);
+        stall.games = stall.games
+            .filter(g => g !== null)
+            .map(game => ({
+                ...game,
+                tiers: (game.tiers || []).filter(t => t !== null && t.is_active !== false)
+            }))
+            .filter(game => game.tiers.length > 0);
 
         res.json(stall);
     } catch (error) {

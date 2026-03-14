@@ -12,7 +12,7 @@ const STATUS_COLORS = {
 };
 
 export default function HistoryPage() {
-    const { data: history, isLoading, error } = useQuery({
+    const { data: historyData, isLoading, error } = useQuery({
         queryKey: ['my-history'],
         queryFn: async () => {
             const { data } = await api.get('/payments/my-history');
@@ -49,7 +49,7 @@ export default function HistoryPage() {
                     </div>
                 )}
 
-                {!isLoading && !error && history?.length === 0 && (
+                {!isLoading && !error && historyData?.history?.length === 0 && (
                     <div className="p-10 text-center glass-panel rounded-3xl" style={{ border: '1px solid rgba(192,88,0,0.2)' }}>
                         <div className="text-4xl mb-4">🎫</div>
                         <h3 className="text-xl font-bold mb-2" style={{ color: 'var(--color-cream)' }}>No Transactions Yet</h3>
@@ -60,9 +60,9 @@ export default function HistoryPage() {
                     </div>
                 )}
 
-                {!isLoading && history?.length > 0 && (
+                {!isLoading && historyData?.history?.length > 0 && (
                     <div className="space-y-4">
-                        {history.map((tx) => {
+                        {historyData.history.map((tx) => {
                             const statusStyle = STATUS_COLORS[tx.status?.toLowerCase()] || STATUS_COLORS.default;
 
                             return (

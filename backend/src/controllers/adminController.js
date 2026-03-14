@@ -31,9 +31,11 @@ export const createStall = async (req, res, next) => {
             return res.status(403).json({ error: 'Stall owners cannot create new stalls.' });
         }
 
+        // Whitelist only safe fields — never trust raw req.body to prevent injecting is_active, id, etc.
+        const { name, description, image_url, owner_name, owner_contact } = req.body;
         const { data, error } = await supabase
             .from('stalls')
-            .insert(req.body)
+            .insert({ name, description, image_url, owner_name, owner_contact })
             .select()
             .single();
 
@@ -272,6 +274,11 @@ export const forceVerifyPayment = async (req, res, next) => {
 
         if (orderError || !order) {
             return res.status(404).json({ error: 'Order not found' });
+        }
+
+        // Stall owner scope check — they can only sync their own stall's orders
+        if (req.admin.role === 'stall_owner' && order.stall_id !== req.admin.stall_id) {
+            return res.status(403).json({ error: 'You can only sync orders from your own stall.' });
         }
 
         if (order.status === 'captured' || order.status === 'paid') {
