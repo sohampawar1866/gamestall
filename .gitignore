@@ -1,39 +1,63 @@
 # Dependencies
 node_modules/
+.pnp
+.pnp.js
+
+# Testing
+/coverage
+.nyc_output
 
 # Environment Variables
 .env
 .env.*
 !.env.example
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
 
 # Logs
 logs
-*.log
-npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+npm-debug.log*
 pnpm-debug.log*
 lerna-debug.log*
+*.log
 
-# Builds
+# Builds / Output
 dist/
 dist-ssr/
 build/
 .next/
 out/
+/dist
+/build
 
 # IDE / OS
 .DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
 .vscode/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
 .idea/
 *.suo
 *.ntvs*
 *.njsproj
 *.sln
 *.sw?
+*.swp
 
-# Testing
-coverage/
+# Vite / React / Frontend
+.eslintcache
+.stylelintcache
 
-# Vercel
+# Vercel / Deployments
 .vercel/
+.netlify/

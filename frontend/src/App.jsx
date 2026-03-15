@@ -11,6 +11,7 @@ import StallPage from './pages/StallPage';
 import ReceiptPage from './pages/ReceiptPage';
 import HistoryPage from './pages/HistoryPage';
 import AdminDashboard from './pages/admin/AdminDashboard';
+import HouseRankingsPage from './pages/HouseRankingsPage';
 
 // Simple Route Guards
 const ProtectedRoute = ({ children }) => {
@@ -59,6 +60,7 @@ function App() {
               <Route path="/login" element={<GuestOnlyRoute><LoginPage /></GuestOnlyRoute>} />
               <Route path="/admin/login" element={<GuestOnlyRoute adminRoute><LoginPage adminMode /></GuestOnlyRoute>} />
               <Route path="/" element={<ProtectedRoute><HomePage /></ProtectedRoute>} />
+              <Route path="/house/:id" element={<ProtectedRoute><HouseRankingsPage /></ProtectedRoute>} />
               <Route path="/stall/:id" element={<ProtectedRoute><StallPage /></ProtectedRoute>} />
               <Route path="/receipt" element={<ProtectedRoute><ReceiptPage /></ProtectedRoute>} />
               <Route path="/history" element={<ProtectedRoute><HistoryPage /></ProtectedRoute>} />

@@ -77,5 +77,63 @@ export const getStallById = async (req, res, next) => {
         next(error);
     }
 };
+
+export const getHouseRankings = async (req, res, next) => {
+    try {
+        const { houseId } = req.params;
+        const houseIndex = parseInt(houseId, 10);
+
+        if (isNaN(houseIndex) || houseIndex < 0 || houseIndex > 3) {
+            return res.status(400).json({ error: 'Invalid house ID' });
+        }
+
+        // Fetch payments joined with orders, filtering by house.
+        // We select the student_id_str (from orders) or student details if possible.
+        // Since orders has student_ref_id, we can fetch student details if needed, 
+        // but orders also has student_id_str (BTID/GAMEID).
+        const { data: orders, error } = await supabase
+            .from('orders')
+            .select(`
+                student_ref_id,
+                students ( name ),
+                payments ( house_points_awarded )
+            `)
+            .eq('house', houseIndex)
+            .eq('status', 'paid');
+            
+        if (error) throw new Error(error.message);
+
+        // Aggregate points per student
+        const studentPoints = {};
+
+        orders.forEach(order => {
+           if (order.payments && order.payments.length > 0) {
+               // sum points across all payments for this order (usually 1 payment per order)
+               const points = order.payments.reduce((sum, p) => sum + (p.house_points_awarded || 0), 0);
+               const studentId = order.student_ref_id;
+               const studentName = order.students?.name || 'Unknown Student';
+
+               if (!studentPoints[studentId]) {
+                   studentPoints[studentId] = {
+                       student_ref_id: studentId,
+                       name: studentName,
+                       total_points: 0
+                   };
+               }
+               studentPoints[studentId].total_points += points;
+           }
+        });
+
+        // Convert dict to array, sort descending, grab top 20
+        const rankings = Object.values(studentPoints)
+            .sort((a, b) => b.total_points - a.total_points)
+            .slice(0, 20);
+
+        res.json(rankings);
+    } catch (error) {
+        next(error);
+    }
+}
+
 // Cache was removed. Function kept empty to prevent breaking admin cache clears.
 export const clearStallCache = () => { };

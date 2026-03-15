@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+import { Link } from 'react-router-dom';
 import api from '../utils/api';
 
 const HOUSE_STYLES = [
@@ -52,27 +53,33 @@ export default function HouseLeaderboard() {
                     const { name, color } = getHouseInfo(ci);
                     const rank = idx + 1;
                     return (
-                        <div
+                        <Link
+                            to={`/house/${ci}`}
                             key={house.house}
-                            className="relative overflow-hidden p-3 sm:p-4 rounded-xl backdrop-blur-sm hover:scale-105 transition-transform"
-                            style={{ background: style.bg, border: `1px solid ${style.border}` }}
+                            className="relative overflow-hidden p-3 sm:p-4 rounded-xl backdrop-blur-sm hover:scale-105 transition-transform cursor-pointer flex flex-col justify-between"
+                            style={{ background: style.bg, border: `1px solid ${style.border}`, minHeight: '120px' }}
                         >
-                            <div className="text-[9px] sm:text-xs font-semibold uppercase tracking-widest mb-1"
-                                style={{ color: 'var(--color-cream-muted)' }}>
-                                #{rank}
+                            <div className="z-10">
+                                <div className="text-[9px] sm:text-xs font-semibold uppercase tracking-widest mb-1"
+                                    style={{ color: 'var(--color-cream-muted)' }}>
+                                    #{rank}
+                                </div>
+                                <div className="font-circus text-sm sm:text-lg leading-tight mb-1 sm:mb-2" style={{ color: 'var(--color-cream)' }}>
+                                    {name}
+                                </div>
+                                <div className="text-xl sm:text-3xl font-black leading-none" style={{ color }}>
+                                    {(house.total_points || 0).toLocaleString()}
+                                    <span className="text-[10px] sm:text-sm font-normal ml-0.5" style={{ color: 'var(--color-cream-muted)' }}>pts</span>
+                                </div>
                             </div>
-                            <div className="font-circus text-sm sm:text-lg leading-tight mb-1 sm:mb-2" style={{ color: 'var(--color-cream)' }}>
-                                {name}
-                            </div>
-                            <div className="text-xl sm:text-3xl font-black leading-none" style={{ color }}>
-                                {(house.total_points || 0).toLocaleString()}
-                                <span className="text-[10px] sm:text-sm font-normal ml-0.5" style={{ color: 'var(--color-cream-muted)' }}>pts</span>
+                            <div className="z-10 mt-3 text-[10px] sm:text-xs font-medium tracking-wide opacity-80 hover:opacity-100 transition-opacity flex items-center gap-1" style={{ color: color }}>
+                                view ranks &rarr;
                             </div>
                             <div className="absolute -bottom-2 -right-1 text-5xl sm:text-7xl font-black opacity-[0.06]"
                                 style={{ color: 'var(--color-cream)' }}>
                                 {rank}
                             </div>
-                        </div>
+                        </Link>
                     );
                 })}
                 {(!leaderboard || leaderboard.length === 0) && (
