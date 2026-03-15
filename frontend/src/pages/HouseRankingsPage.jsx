@@ -76,17 +76,17 @@ export default function HouseRankingsPage() {
         <div className="w-full min-h-screen pb-20">
             <Navbar />
 
-            <main className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-10">
+            <main className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 sm:pt-10">
                 <button 
                     onClick={() => navigate(-1)} 
-                    className="mb-8 flex items-center text-sm font-medium hover:opacity-80 transition-opacity"
+                    className="mb-4 sm:mb-8 flex items-center text-sm font-medium hover:opacity-80 transition-opacity"
                     style={{ color: 'var(--color-cream-muted)' }}
                 >
                     &larr; Back to Dashboard
                 </button>
 
-                <div className="mb-8 text-center sm:text-left">
-                    <h1 className="font-circus text-4xl sm:text-5xl md:text-6xl text-gradient mb-2">
+                <div className="mb-6 sm:mb-8 text-center sm:text-left">
+                    <h1 className="font-circus text-3xl sm:text-5xl md:text-6xl text-gradient mb-1 sm:mb-2">
                         Top 20 <span style={{ color: finalColor }}>{finalName}</span>
                     </h1>
                     <p style={{ color: 'var(--color-cream-muted)', fontFamily: 'var(--font-body)' }}>
@@ -95,19 +95,19 @@ export default function HouseRankingsPage() {
                 </div>
 
                 {isMyHouse && (
-                    <div className="mb-8 p-4 sm:p-6 rounded-2xl glass-panel relative overflow-hidden flex flex-row items-center justify-between shadow-lg"
+                    <div className="mb-6 sm:mb-8 p-3 sm:p-6 rounded-2xl glass-panel relative overflow-hidden flex flex-row items-center justify-between shadow-lg"
                         style={{ background: fallbackStyle.bg, border: `1px solid ${fallbackStyle.border}` }}>
                         <div className="z-10 text-left">
-                            <h2 className="text-xl sm:text-2xl font-bold mb-1" style={{ color: 'var(--color-cream)' }}>
+                            <h2 className="text-lg sm:text-2xl font-bold mb-0.5 sm:mb-1" style={{ color: 'var(--color-cream)' }}>
                                 Your Score
                             </h2>
-                            <p className="text-sm sm:text-base font-semibold" style={{ color: finalColor }}>
+                            <p className="text-xs sm:text-base font-semibold" style={{ color: finalColor }}>
                                 Rank: {myRank}
                             </p>
                         </div>
                         <div className="z-10 text-right shrink-0">
-                            <div className="text-4xl sm:text-5xl font-black font-circus drop-shadow-md" style={{ color: finalColor }}>
-                                {myContribution} <span className="text-xl font-sans font-medium" style={{ color: 'var(--color-cream)' }}>pts</span>
+                            <div className="text-3xl sm:text-5xl font-black font-circus drop-shadow-md" style={{ color: finalColor }}>
+                                {myContribution} <span className="text-base sm:text-xl font-sans font-medium" style={{ color: 'var(--color-cream)' }}>pts</span>
                             </div>
                         </div>
                     </div>
@@ -135,21 +135,21 @@ export default function HouseRankingsPage() {
                                 return (
                                     <div 
                                         key={studentRank.student_ref_id} 
-                                        className={`flex items-center justify-between p-4 rounded-xl transition-colors ${isMe ? 'bg-white/10' : 'bg-white/5 hover:bg-white/10'}`}
+                                        className={`flex items-center justify-between p-3 sm:p-4 rounded-xl transition-colors ${isMe ? 'bg-white/10' : 'bg-white/5 hover:bg-white/10'}`}
                                         style={isMe ? { border: `1px solid ${fallbackStyle.border}` } : { border: '1px solid transparent' }}
                                     >
-                                        <div className="flex items-center gap-4">
-                                            <div className="font-circus text-2xl sm:text-3xl w-8 text-center" style={{ color: rankColor }}>
+                                        <div className="flex items-center gap-2 sm:gap-4 flex-1 min-w-0">
+                                            <div className="font-circus text-xl sm:text-3xl w-6 sm:w-8 shrink-0 text-center" style={{ color: rankColor }}>
                                                 {rank}
                                             </div>
-                                            <div className="font-semibold text-lg sm:text-xl truncate max-w-[150px] sm:max-w-xs" style={{ color: 'var(--color-cream)' }}>
+                                            <div className="font-semibold text-sm sm:text-xl truncate" style={{ color: 'var(--color-cream)' }}>
                                                 {studentRank.name}
                                             </div>
-                                            {isMe && <span className="text-xs font-bold px-2 py-0.5 rounded-full uppercase" style={{ backgroundColor: fallbackStyle.bg, color: finalColor, border: `1px solid ${fallbackStyle.border}` }}>YOU</span>}
+                                            {isMe && <span className="text-[9px] sm:text-xs font-bold px-1.5 sm:px-2 py-0.5 rounded-full uppercase shrink-0" style={{ backgroundColor: fallbackStyle.bg, color: finalColor, border: `1px solid ${fallbackStyle.border}` }}>YOU</span>}
                                         </div>
-                                        <div className="font-black text-2xl sm:text-3xl text-right" style={{ color: finalColor }}>
+                                        <div className="font-black text-lg sm:text-3xl text-right shrink-0 ml-2" style={{ color: finalColor }}>
                                             {(studentRank.total_points || 0).toLocaleString()}
-                                            <span className="text-sm font-normal ml-1" style={{ color: 'var(--color-cream-muted)' }}>pts</span>
+                                            <span className="text-[10px] sm:text-sm font-normal ml-1" style={{ color: 'var(--color-cream-muted)' }}>pts</span>
                                         </div>
                                     </div>
                                 );
