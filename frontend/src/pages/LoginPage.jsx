@@ -175,11 +175,7 @@ export default function LoginPage({ adminMode = false }) {
                     )}
 
                     <div className="mt-5 text-center text-xs sm:text-sm" style={{ color: 'var(--color-cream-muted)', fontFamily: 'var(--font-body)' }}>
-                        {!adminMode ? (
-                            <Link to="/admin/login" className="underline inline-block hover:opacity-80 transition-opacity" style={{ color: 'var(--color-primary)' }}>
-                                Go to Admin Login
-                            </Link>
-                        ) : (
+                        {adminMode && (
                             <Link to="/login" className="underline" style={{ color: 'var(--color-primary)' }}>
                                 ← Back to Student Login
                             </Link>

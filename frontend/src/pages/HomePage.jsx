@@ -56,9 +56,8 @@ export default function HomePage() {
 
                 {/* ── Hero section ── */}
                 <div className="mb-6 md:mb-10 relative">
-                    <h1 className="font-circus text-2xl sm:text-5xl md:text-6xl text-gradient leading-tight mb-2">
-                        Game Stalls <br className="sm:hidden" />
-                        <span style={{ color: 'var(--color-cream)' }}>are Live!</span>
+                    <h1 className="font-circus text-xl sm:text-5xl md:text-6xl text-gradient leading-tight mb-2">
+                        Game Stalls <span style={{ color: 'var(--color-cream)' }}>are Live!</span>
                     </h1>
                     <p className="text-xs sm:text-sm md:text-base max-w-lg" style={{ color: 'var(--color-cream-muted)', fontFamily: 'var(--font-body)' }}>
                         Play games at the stalls, earn points for your house, and climb the rankings.
