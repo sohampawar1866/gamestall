@@ -56,7 +56,7 @@ export default function HomePage() {
 
                 {/* ── Hero section ── */}
                 <div className="mb-6 md:mb-10 relative">
-                    <h1 className="font-circus text-3xl sm:text-5xl md:text-6xl text-gradient leading-tight mb-2">
+                    <h1 className="font-circus text-2xl sm:text-5xl md:text-6xl text-gradient leading-tight mb-2">
                         Game Stalls <br className="sm:hidden" />
                         <span style={{ color: 'var(--color-cream)' }}>are Live!</span>
                     </h1>
