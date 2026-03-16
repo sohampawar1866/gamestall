@@ -36,8 +36,8 @@ export default function ContactPage() {
                         },
                         {
                             title: 'Email',
-                            value: 'sohampawar1866@gmail.com',
-                            href: 'mailto:sohampawar1866@gmail.com',
+                            value: 'ts@iiitn.ac.in',
+                            href: 'mailto:ts@iiitn.ac.in',
                         },
                         {
                             title: 'Website',

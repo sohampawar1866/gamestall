@@ -11,7 +11,7 @@ export default function Footer() {
 
     return (
         <footer
-            className="w-full mt-auto"
+            className="w-full mt-auto mt-8"
             style={{
                 borderTop: '1px solid rgba(192,88,0,0.15)',
                 background: 'rgba(28,15,5,0.7)',
