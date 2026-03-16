@@ -1,0 +1,89 @@
+import { useEffect } from 'react';
+import { Link } from 'react-router-dom';
+import Footer from '../components/Footer';
+
+export default function DeveloperPage() {
+    useEffect(() => {
+        document.title = 'Developer | Abhivyakti Games';
+    }, []);
+
+    return (
+        <div className="w-full min-h-screen flex flex-col">
+            <nav className="w-full glass-panel sticky top-0 z-50" style={{ borderBottom: '1px solid rgba(192,88,0,0.3)' }}>
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+                    <Link to="/" className="font-circus text-base sm:text-xl" style={{ color: 'var(--color-cream)' }}>
+                        Abhivyakti <span style={{ color: 'var(--color-primary)' }}>Games</span>
+                    </Link>
+                    <Link to="/" className="text-xs sm:text-sm transition-colors" style={{ color: 'var(--color-cream-muted)' }}>
+                        ← Back
+                    </Link>
+                </div>
+            </nav>
+
+            <main className="flex-1 max-w-xl mx-auto w-full px-4 sm:px-6 py-12 sm:py-20 flex flex-col items-center text-center">
+                {/* Avatar circle */}
+                <div
+                    className="w-20 h-20 sm:w-24 sm:h-24 rounded-full mb-5 flex items-center justify-center text-4xl sm:text-5xl font-circus"
+                    style={{
+                        background: 'linear-gradient(135deg, rgba(192,88,0,0.25), rgba(113,54,0,0.4))',
+                        border: '2px solid rgba(192,88,0,0.5)',
+                    }}
+                >
+                    SP
+                </div>
+
+                <p className="text-xs uppercase tracking-widest mb-1" style={{ color: 'var(--color-cream-muted)' }}>
+                    Built &amp; Designed by
+                </p>
+                <h1 className="font-circus text-3xl sm:text-4xl text-gradient mb-1">Soham Pawar</h1>
+                <a
+                    href="https://www.shaniai.tech"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-sm sm:text-base font-medium mb-6 transition-all hover:opacity-80"
+                    style={{ color: 'var(--color-primary)' }}
+                >
+                    shaniai.tech ↗
+                </a>
+
+                <div
+                    className="w-full glass-panel rounded-xl sm:rounded-2xl p-5 sm:p-6 text-left mb-5"
+                    style={{ border: '1px solid rgba(192,88,0,0.25)' }}
+                >
+                    <h2 className="font-circus text-lg sm:text-xl mb-3" style={{ color: 'var(--color-cream)' }}>About This Project</h2>
+                    <p className="text-sm leading-relaxed" style={{ color: 'var(--color-cream-muted)' }}>
+                        <strong style={{ color: 'var(--color-cream)' }}>Abhivyakti Games</strong> is a full-stack web application built for Abhivyakti Cultural Fest to manage game stall payments, live house leaderboards, and student participation tracking.
+                    </p>
+                    <ul className="mt-3 space-y-1.5 text-sm" style={{ color: 'var(--color-cream-muted)' }}>
+                        {[
+                            'React + Vite (Frontend)',
+                            'Node.js + Express (Backend)',
+                            'Supabase (Database & Auth)',
+                            'Razorpay (Payments)',
+                            'Deployed on Vercel + Render',
+                        ].map(tech => (
+                            <li key={tech} className="flex items-center gap-2">
+                                <span style={{ color: 'var(--color-primary)' }}>›</span> {tech}
+                            </li>
+                        ))}
+                    </ul>
+                </div>
+
+                <a
+                    href="https://www.shaniai.tech"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="w-full sm:w-auto px-8 py-3 rounded-xl font-semibold text-sm transition-all active:scale-95"
+                    style={{
+                        background: 'linear-gradient(135deg, var(--color-primary-dark), var(--color-primary))',
+                        color: 'var(--color-cream)',
+                    }}
+                >
+                    Visit Portfolio ↗
+                </a>
+            </main>
+
+            <Footer />
+        </div>
+    );
+}

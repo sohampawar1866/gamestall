@@ -12,6 +12,9 @@ import ReceiptPage from './pages/ReceiptPage';
 import HistoryPage from './pages/HistoryPage';
 import AdminDashboard from './pages/admin/AdminDashboard';
 import HouseRankingsPage from './pages/HouseRankingsPage';
+import ContactPage from './pages/ContactPage';
+import { PrivacyPolicyPage, TermsPage, RefundPolicyPage } from './pages/PolicyPages';
+import DeveloperPage from './pages/DeveloperPage';
 
 // Simple Route Guards
 const ProtectedRoute = ({ children }) => {
@@ -66,6 +69,14 @@ function App() {
               <Route path="/history" element={<ProtectedRoute><HistoryPage /></ProtectedRoute>} />
 
               <Route path="/admin" element={<RequireAdmin><AdminDashboard /></RequireAdmin>} />
+
+              {/* Public policy pages - no auth required */}
+              <Route path="/contact" element={<ContactPage />} />
+              <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
+              <Route path="/terms" element={<TermsPage />} />
+              <Route path="/refund-policy" element={<RefundPolicyPage />} />
+              <Route path="/developer" element={<DeveloperPage />} />
+
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
           </div>

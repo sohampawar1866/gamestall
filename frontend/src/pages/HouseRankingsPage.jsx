@@ -3,6 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import api from '../utils/api';
 import Navbar from '../components/Navbar';
+import Footer from '../components/Footer';
 import { useAuth } from '../store/useAuth';
 
 const HOUSE_STYLES = [
@@ -73,7 +74,7 @@ export default function HouseRankingsPage() {
     const myRank = myRankIndex !== -1 && myRankIndex !== undefined ? myRankIndex + 1 : 'Unranked (Not in Top 20)';
 
     return (
-        <div className="w-full min-h-screen pb-20">
+        <div className="w-full min-h-screen flex flex-col pb-4">
             <Navbar />
 
             <main className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 sm:pt-10">
@@ -162,6 +163,7 @@ export default function HouseRankingsPage() {
                     )}
                 </div>
             </main>
+            <Footer />
         </div>
     );
 }
