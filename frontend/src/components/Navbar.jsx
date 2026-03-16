@@ -74,24 +74,6 @@ export default function Navbar() {
                     )}
                 </div>
             </div>
-            {/* Developer credit sub-bar */}
-            <div
-                className="border-t text-center py-0.5"
-                style={{ borderColor: 'rgba(192,88,0,0.15)' }}
-            >
-                <p className="text-[9px] sm:text-[10px] tracking-wide" style={{ color: 'rgba(201,197,160,0.5)' }}>
-                    Developed by{' '}
-                    <a
-                        href="https://www.shaniai.tech"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="font-semibold transition-colors hover:underline"
-                        style={{ color: 'var(--color-primary)' }}
-                    >
-                        Soham Pawar
-                    </a>
-                </p>
-            </div>
         </nav>
     );
 }

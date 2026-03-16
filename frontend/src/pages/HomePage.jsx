@@ -56,22 +56,6 @@ export default function HomePage() {
 
                 {/* ── Hero section ── */}
                 <div className="mb-6 md:mb-10 relative">
-                    {/* Decorative pill badges */}
-                    <div className="flex flex-wrap gap-2 mb-3">
-                        <span
-                            className="text-[10px] sm:text-xs font-bold uppercase tracking-widest px-2.5 py-1 rounded-full"
-                            style={{ background: 'rgba(192,88,0,0.15)', border: '1px solid rgba(192,88,0,0.4)', color: 'var(--color-primary)' }}
-                        >
-                            🎪 Abhivyakti Cultural Fest
-                        </span>
-                        <span
-                            className="text-[10px] sm:text-xs font-bold uppercase tracking-widest px-2.5 py-1 rounded-full"
-                            style={{ background: 'rgba(250,204,21,0.08)', border: '1px solid rgba(250,204,21,0.3)', color: '#facc15' }}
-                        >
-                            🏆 Live Leaderboard
-                        </span>
-                    </div>
-
                     <h1 className="font-circus text-3xl sm:text-5xl md:text-6xl text-gradient leading-tight mb-2">
                         Game Stalls <br className="sm:hidden" />
                         <span style={{ color: 'var(--color-cream)' }}>are Live!</span>
