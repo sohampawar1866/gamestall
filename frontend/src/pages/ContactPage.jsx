@@ -30,35 +30,30 @@ export default function ContactPage() {
                 <div className="space-y-4">
                     {[
                         {
-                            icon: '📞',
                             title: 'Phone',
                             value: '+91 80871 67841',
                             href: 'tel:+918087167841',
                         },
                         {
-                            icon: '✉️',
                             title: 'Email',
                             value: 'sohampawar1866@gmail.com',
                             href: 'mailto:sohampawar1866@gmail.com',
                         },
                         {
-                            icon: '🌐',
                             title: 'Website',
                             value: 'abhivyaktifest.in',
                             href: 'https://abhivyaktifest.in',
                         },
                         {
-                            icon: '📍',
                             title: 'Operated by',
                             value: 'Abhivyakti Cultural Fest, India',
                             href: null,
                         },
-                    ].map(({ icon, title, value, href }) => (
+                    ].map(({ title, value, href }) => (
                         <div
                             key={title}
                             className="glass-panel rounded-xl p-4 sm:p-5 flex items-center gap-4"
                         >
-                            <span className="text-2xl shrink-0">{icon}</span>
                             <div>
                                 <p className="text-xs uppercase tracking-wider mb-0.5" style={{ color: 'var(--color-cream-muted)' }}>{title}</p>
                                 {href ? (

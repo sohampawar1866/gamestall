@@ -92,7 +92,7 @@ export default function LoginPage({ adminMode = false }) {
                             className="mb-5 p-3 rounded-xl text-xs sm:text-sm text-center"
                             style={{ background: 'rgba(192,88,0,0.08)', border: '1px solid rgba(192,88,0,0.2)', color: 'var(--color-cream-muted)' }}
                         >
-                            🎪 Abhivyakti Cultural Fest · Game Stall Payments · UPI / Cards via Razorpay
+                            Abhivyakti Cultural Fest · Game Stall Payments · UPI / Cards via Razorpay
                         </div>
                     )}
 
