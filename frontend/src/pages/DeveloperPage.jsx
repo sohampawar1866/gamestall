@@ -47,26 +47,37 @@ export default function DeveloperPage() {
                 </a>
 
                 <div
-                    className="w-full glass-panel rounded-xl sm:rounded-2xl p-5 sm:p-6 text-left mb-5"
+                    className="w-full glass-panel rounded-xl sm:rounded-2xl p-5 sm:p-6 text-left mb-6"
+                    style={{ border: '1px solid rgba(192,88,0,0.25)' }}
+                >
+                    <h2 className="font-circus text-lg sm:text-xl mb-3" style={{ color: 'var(--color-cream)' }}>About Me</h2>
+                    <div className="text-sm leading-relaxed space-y-3" style={{ color: 'var(--color-cream-muted)' }}>
+                        <p>
+                            Sophomore at IIIT Nagpur. Full-stack developer focused on MERN, Python, FastAPI, and systems that don't embarrass you in production. I care more about clean architecture than clever code, and more about shipping than theorizing.
+                        </p>
+                        <p>
+                            Co-leading CRISPR Club, where the goal is simple: turn ideas into working products, not slide decks. I've built across web, AI tooling, and touched some blockchain where it actually made sense.
+                        </p>
+                        <p>
+                            Currently digging into AI-powered developer tools and scalable backends.
+                        </p>
+                        <p>
+                            If you're building something real and need someone who thinks fast, writes clean code, and figures things out independently, let's connect.
+                        </p>
+                    </div>
+                </div>
+
+                <div
+                    className="w-full glass-panel rounded-xl sm:rounded-2xl p-5 sm:p-6 text-left mb-6"
                     style={{ border: '1px solid rgba(192,88,0,0.25)' }}
                 >
                     <h2 className="font-circus text-lg sm:text-xl mb-3" style={{ color: 'var(--color-cream)' }}>About This Project</h2>
-                    <p className="text-sm leading-relaxed" style={{ color: 'var(--color-cream-muted)' }}>
+                    <p className="text-sm leading-relaxed mb-3" style={{ color: 'var(--color-cream-muted)' }}>
                         <strong style={{ color: 'var(--color-cream)' }}>Abhivyakti Games</strong> is a full-stack web application built for Abhivyakti Cultural Fest to manage game stall payments, live house leaderboards, and student participation tracking.
                     </p>
-                    <ul className="mt-3 space-y-1.5 text-sm" style={{ color: 'var(--color-cream-muted)' }}>
-                        {[
-                            'React + Vite (Frontend)',
-                            'Node.js + Express (Backend)',
-                            'Supabase (Database & Auth)',
-                            'Razorpay (Payments)',
-                            'Deployed on Vercel + Render',
-                        ].map(tech => (
-                            <li key={tech} className="flex items-center gap-2">
-                                <span style={{ color: 'var(--color-primary)' }}>›</span> {tech}
-                            </li>
-                        ))}
-                    </ul>
+                    <p className="text-sm leading-relaxed font-medium" style={{ color: 'var(--color-primary)' }}>
+                        If anyone is interested in working on similar projects, feel free to contact me!
+                    </p>
                 </div>
 
                 <div className="flex flex-col sm:flex-row justify-center gap-4 w-full sm:w-auto">
