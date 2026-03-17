@@ -420,8 +420,13 @@ export default function AdminDashboard() {
                                     )}
                                     {transactions?.data?.map((tx) => {
                                         const statusStyle = STATUS_COLORS[tx.status] || STATUS_COLORS.default;
+                                        const isSuccess = tx.status === 'paid' || tx.status === 'captured';
                                         return (
-                                            <div key={tx.id} className="p-4 space-y-3" style={{ borderBottom: '1px solid rgba(192,88,0,0.15)' }}>
+                                            <div key={tx.id} className="p-4 space-y-3" style={{ 
+                                                borderBottom: '1px solid rgba(192,88,0,0.15)',
+                                                background: isSuccess ? 'rgba(21,128,61,0.12)' : 'transparent',
+                                                borderLeft: isSuccess ? '3px solid rgba(74,222,128,0.5)' : '3px solid transparent',
+                                            }}>
                                                 {/* Row 1: Student + Status */}
                                                 <div className="flex items-start justify-between gap-2">
                                                     <div>
@@ -483,12 +488,15 @@ export default function AdminDashboard() {
                                         <tbody>
                                             {transactions?.data?.map((tx, idx) => {
                                                 const statusStyle = STATUS_COLORS[tx.status] || STATUS_COLORS.default;
+                                                const isSuccess = tx.status === 'paid' || tx.status === 'captured';
                                                 return (
                                                     <tr
                                                         key={tx.id}
                                                         style={{
                                                             borderBottom: '1px solid rgba(192,88,0,0.15)',
-                                                            background: idx % 2 === 0 ? 'rgba(28,15,5,0.3)' : 'transparent',
+                                                            background: isSuccess
+                                                                ? 'rgba(21,128,61,0.12)'
+                                                                : idx % 2 === 0 ? 'rgba(28,15,5,0.3)' : 'transparent',
                                                         }}
                                                     >
                                                         <td className="p-2 sm:p-4 font-mono text-xs whitespace-nowrap" style={{ color: 'var(--color-cream-muted)' }}>
