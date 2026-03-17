@@ -18,10 +18,10 @@ export const requireAuth = async (req, res, next) => {
 
         next();
     } catch (error) {
-        console.error(`[${new Date().toISOString()}] Auth error: ${error.message}`);
         if (error.name === 'TokenExpiredError') {
             return res.status(401).json({ error: 'Session expired' });
         }
+        console.error(`[${new Date().toISOString()}] Auth error: ${error.message}`);
         return res.status(401).json({ error: 'Invalid token' });
     }
 };

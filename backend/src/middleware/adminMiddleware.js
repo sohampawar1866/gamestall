@@ -21,6 +21,9 @@ export const requireAdmin = async (req, res, next) => {
         req.admin = decoded;
         next();
     } catch (error) {
+        if (error.name === 'TokenExpiredError') {
+            return res.status(401).json({ error: 'Admin session expired' });
+        }
         console.error(`[${new Date().toISOString()}] Admin Auth error: ${error.message}`);
         return res.status(401).json({ error: 'Invalid or expired admin token' });
     }
