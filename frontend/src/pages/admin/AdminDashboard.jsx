@@ -5,10 +5,10 @@ import Navbar from '../../components/Navbar';
 import { useAuth } from '../../store/useAuth';
 
 const STATUS_COLORS = {
-    captured: { bg: 'rgba(34,197,94,0.15)', color: '#4ade80' },
-    paid: { bg: 'rgba(34,197,94,0.15)', color: '#4ade80' },
-    failed: { bg: 'rgba(239,68,68,0.15)', color: '#f87171' },
-    default: { bg: 'rgba(234,179,8,0.15)', color: '#facc15' },
+    captured: { bg: 'rgba(34,197,94,0.15)', color: '#4ade80', label: '✅ Payment Success' },
+    paid: { bg: 'rgba(34,197,94,0.15)', color: '#4ade80', label: '✅ Payment Success' },
+    failed: { bg: 'rgba(239,68,68,0.15)', color: '#f87171', label: '❌ Payment Failed' },
+    default: { bg: 'rgba(234,179,8,0.15)', color: '#facc15', label: '⏳ Pending' },
 };
 
 const InputField = ({ label, type = 'text', value, onChange, placeholder, required }) => (
@@ -412,74 +412,134 @@ export default function AdminDashboard() {
                         {loadingTx ? (
                             <div className="p-6 md:p-8 text-center" style={{ color: 'var(--color-cream-muted)' }}>Loading transactions...</div>
                         ) : (
-                            <div className="overflow-x-auto w-full -webkit-overflow-scrolling-touch">
-                                <table className="w-full text-left border-collapse" style={{ minWidth: '560px' }}>
-                                    <thead>
-                                        <tr style={{ background: 'rgba(28,15,5,0.7)', borderBottom: '1px solid rgba(192,88,0,0.25)' }}>
-                                            {['TID / Sync', 'Student', 'Game / Tier', 'Amount', 'Status', 'Date'].map(h => (
-                                                <th key={h} className="p-2 sm:p-4 text-xs sm:text-sm font-semibold whitespace-nowrap" style={{ color: 'var(--color-cream-muted)' }}>{h}</th>
-                                            ))}
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        {transactions?.data?.map((tx, idx) => {
-                                            const statusStyle = STATUS_COLORS[tx.status] || STATUS_COLORS.default;
-                                            return (
-                                                <tr
-                                                    key={tx.id}
-                                                    style={{
-                                                        borderBottom: '1px solid rgba(192,88,0,0.15)',
-                                                        background: idx % 2 === 0 ? 'rgba(28,15,5,0.3)' : 'transparent',
-                                                    }}
-                                                >
-                                                    <td className="p-2 sm:p-4 font-mono text-xs whitespace-nowrap" style={{ color: 'var(--color-cream-muted)' }}>
-                                                        <div className="flex flex-col items-start gap-1 sm:gap-2 sm:flex-row sm:items-center">
-                                                            <span>{tx.id?.substring(0, 8)}…</span>
-                                                            {(tx.status === 'created' || tx.status === 'failed') && (
-                                                                <button
-                                                                    onClick={() => forceVerifyOrder(tx.id)}
-                                                                    disabled={verifyingId === tx.id}
-                                                                    className="px-2 py-0.5 rounded text-[9px] sm:text-[10px] uppercase font-bold tracking-wider transition-colors disabled:opacity-50"
-                                                                    style={{
-                                                                        background: 'rgba(192,88,0,0.15)',
-                                                                        color: 'var(--color-primary)',
-                                                                        border: '1px solid rgba(192,88,0,0.4)',
-                                                                    }}
-                                                                    onMouseEnter={e => { if (verifyingId !== tx.id) { e.currentTarget.style.color = '#fff'; e.currentTarget.style.background = 'rgba(192,88,0,0.4)'; } }}
-                                                                    onMouseLeave={e => { if (verifyingId !== tx.id) { e.currentTarget.style.color = 'var(--color-primary)'; e.currentTarget.style.background = 'rgba(192,88,0,0.15)'; } }}
-                                                                >
-                                                                    {verifyingId === tx.id ? '...' : 'Sync'}
-                                                                </button>
-                                                            )}
+                            <div className="w-full">
+                                {/* === MOBILE: Card Layout (hidden on sm+) === */}
+                                <div className="sm:hidden divide-y" style={{ borderColor: 'rgba(192,88,0,0.15)' }}>
+                                    {transactions?.data?.length === 0 && (
+                                        <div className="p-8 text-center" style={{ color: 'var(--color-cream-muted)' }}>No transactions found</div>
+                                    )}
+                                    {transactions?.data?.map((tx) => {
+                                        const statusStyle = STATUS_COLORS[tx.status] || STATUS_COLORS.default;
+                                        return (
+                                            <div key={tx.id} className="p-4 space-y-3" style={{ borderBottom: '1px solid rgba(192,88,0,0.15)' }}>
+                                                {/* Row 1: Student + Status */}
+                                                <div className="flex items-start justify-between gap-2">
+                                                    <div>
+                                                        <div className="font-semibold text-sm" style={{ color: 'var(--color-cream)' }}>
+                                                            {tx.profiles?.name || tx.student_id_str || 'Unknown'}
                                                         </div>
-                                                    </td>
-                                                    <td className="p-2 sm:p-4">
-                                                        <div className="font-medium text-xs sm:text-sm whitespace-nowrap" style={{ color: 'var(--color-cream)' }}>{tx.profiles?.name || tx.student_id_str || 'Unknown'}</div>
-                                                        <div className="text-xs" style={{ color: 'var(--color-primary)' }}>{tx.profiles?.student_id || tx.student_id_str}</div>
-                                                    </td>
-                                                    <td className="p-2 sm:p-4">
-                                                        <div className="text-xs sm:text-sm font-medium whitespace-nowrap" style={{ color: 'var(--color-cream)' }}>{tx.games?.name}</div>
+                                                        <div className="text-xs mt-0.5" style={{ color: 'var(--color-primary)' }}>
+                                                            {tx.profiles?.student_id || tx.student_id_str}
+                                                        </div>
+                                                    </div>
+                                                    <span className="px-2.5 py-1 rounded-full text-xs font-bold whitespace-nowrap flex-shrink-0"
+                                                        style={{ background: statusStyle.bg, color: statusStyle.color }}>
+                                                        {statusStyle.label}
+                                                    </span>
+                                                </div>
+                                                {/* Row 2: Game + Tier */}
+                                                <div className="flex items-center justify-between">
+                                                    <div>
+                                                        <div className="text-sm font-medium" style={{ color: 'var(--color-cream)' }}>{tx.games?.name}</div>
                                                         <div className="text-xs" style={{ color: 'var(--color-cream-muted)' }}>{tx.tiers?.name}</div>
-                                                    </td>
-                                                    <td className="p-2 sm:p-4 font-bold whitespace-nowrap text-xs sm:text-sm" style={{ color: 'var(--color-primary)' }}>₹{tx.amount_paise / 100}</td>
-                                                    <td className="p-2 sm:p-4">
-                                                        <span className="px-2 py-1 rounded text-xs font-bold" style={{ background: statusStyle.bg, color: statusStyle.color }}>
-                                                            {tx.status}
-                                                        </span>
-                                                    </td>
-                                                    <td className="p-2 sm:p-4 text-xs font-mono whitespace-nowrap" style={{ color: 'var(--color-cream-muted)' }}>
-                                                        {new Date(tx.created_at).toLocaleString()}
-                                                    </td>
-                                                </tr>
-                                            );
-                                        })}
-                                        {(!transactions?.data || transactions.data.length === 0) && (
-                                            <tr>
-                                                <td colSpan="6" className="p-8 text-center" style={{ color: 'var(--color-cream-muted)' }}>No transactions found</td>
+                                                    </div>
+                                                    <div className="text-right">
+                                                        <div className="font-black text-lg" style={{ color: 'var(--color-primary)' }}>₹{tx.amount_paise / 100}</div>
+                                                        <div className="text-[10px] font-mono mt-0.5" style={{ color: 'rgba(253,251,212,0.4)' }}>
+                                                            {new Date(tx.created_at).toLocaleDateString()}
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                {/* Row 3: Recheck (only for pending/failed) */}
+                                                {(tx.status === 'created' || tx.status === 'failed') && (
+                                                    <button
+                                                        onClick={() => forceVerifyOrder(tx.id)}
+                                                        disabled={verifyingId === tx.id}
+                                                        className="w-full py-2 rounded-xl text-xs font-bold tracking-wide transition-all disabled:opacity-50 active:scale-95"
+                                                        style={{
+                                                            background: 'rgba(192,88,0,0.15)',
+                                                            color: 'var(--color-primary)',
+                                                            border: '1px solid rgba(192,88,0,0.4)',
+                                                        }}
+                                                    >
+                                                        {verifyingId === tx.id ? 'Checking...' : '🔄 Recheck Payment'}
+                                                    </button>
+                                                )}
+                                            </div>
+                                        );
+                                    })}
+                                </div>
+
+                                {/* === DESKTOP: Table Layout (hidden on mobile) === */}
+                                <div className="hidden sm:block overflow-x-auto -webkit-overflow-scrolling-touch">
+                                    <table className="w-full text-left border-collapse" style={{ minWidth: '560px' }}>
+                                        <thead>
+                                            <tr style={{ background: 'rgba(28,15,5,0.7)', borderBottom: '1px solid rgba(192,88,0,0.25)' }}>
+                                                {['Order / Recheck', 'Student', 'Game / Tier', 'Amount', 'Status', 'Date'].map(h => (
+                                                    <th key={h} className="p-2 sm:p-4 text-xs sm:text-sm font-semibold whitespace-nowrap" style={{ color: 'var(--color-cream-muted)' }}>{h}</th>
+                                                ))}
                                             </tr>
-                                        )}
-                                    </tbody>
-                                </table>
+                                        </thead>
+                                        <tbody>
+                                            {transactions?.data?.map((tx, idx) => {
+                                                const statusStyle = STATUS_COLORS[tx.status] || STATUS_COLORS.default;
+                                                return (
+                                                    <tr
+                                                        key={tx.id}
+                                                        style={{
+                                                            borderBottom: '1px solid rgba(192,88,0,0.15)',
+                                                            background: idx % 2 === 0 ? 'rgba(28,15,5,0.3)' : 'transparent',
+                                                        }}
+                                                    >
+                                                        <td className="p-2 sm:p-4 font-mono text-xs whitespace-nowrap" style={{ color: 'var(--color-cream-muted)' }}>
+                                                            <div className="flex flex-col items-start gap-2">
+                                                                <span>{tx.id?.substring(0, 8)}…</span>
+                                                                {(tx.status === 'created' || tx.status === 'failed') && (
+                                                                    <button
+                                                                        onClick={() => forceVerifyOrder(tx.id)}
+                                                                        disabled={verifyingId === tx.id}
+                                                                        className="px-2.5 py-1 rounded-lg text-[10px] font-bold tracking-wider transition-colors disabled:opacity-50"
+                                                                        style={{
+                                                                            background: 'rgba(192,88,0,0.15)',
+                                                                            color: 'var(--color-primary)',
+                                                                            border: '1px solid rgba(192,88,0,0.4)',
+                                                                        }}
+                                                                        onMouseEnter={e => { if (verifyingId !== tx.id) { e.currentTarget.style.color = '#fff'; e.currentTarget.style.background = 'rgba(192,88,0,0.4)'; } }}
+                                                                        onMouseLeave={e => { if (verifyingId !== tx.id) { e.currentTarget.style.color = 'var(--color-primary)'; e.currentTarget.style.background = 'rgba(192,88,0,0.15)'; } }}
+                                                                    >
+                                                                        {verifyingId === tx.id ? 'Checking...' : '🔄 Recheck'}
+                                                                    </button>
+                                                                )}
+                                                            </div>
+                                                        </td>
+                                                        <td className="p-2 sm:p-4">
+                                                            <div className="font-medium text-xs sm:text-sm whitespace-nowrap" style={{ color: 'var(--color-cream)' }}>{tx.profiles?.name || tx.student_id_str || 'Unknown'}</div>
+                                                            <div className="text-xs" style={{ color: 'var(--color-primary)' }}>{tx.profiles?.student_id || tx.student_id_str}</div>
+                                                        </td>
+                                                        <td className="p-2 sm:p-4">
+                                                            <div className="text-xs sm:text-sm font-medium whitespace-nowrap" style={{ color: 'var(--color-cream)' }}>{tx.games?.name}</div>
+                                                            <div className="text-xs" style={{ color: 'var(--color-cream-muted)' }}>{tx.tiers?.name}</div>
+                                                        </td>
+                                                        <td className="p-2 sm:p-4 font-bold whitespace-nowrap text-xs sm:text-sm" style={{ color: 'var(--color-primary)' }}>₹{tx.amount_paise / 100}</td>
+                                                        <td className="p-2 sm:p-4">
+                                                            <span className="px-2 py-1 rounded text-xs font-bold" style={{ background: statusStyle.bg, color: statusStyle.color }}>
+                                                                {statusStyle.label}
+                                                            </span>
+                                                        </td>
+                                                        <td className="p-2 sm:p-4 text-xs font-mono whitespace-nowrap" style={{ color: 'var(--color-cream-muted)' }}>
+                                                            {new Date(tx.created_at).toLocaleString()}
+                                                        </td>
+                                                    </tr>
+                                                );
+                                            })}
+                                            {(!transactions?.data || transactions.data.length === 0) && (
+                                                <tr>
+                                                    <td colSpan="6" className="p-8 text-center" style={{ color: 'var(--color-cream-muted)' }}>No transactions found</td>
+                                                </tr>
+                                            )}
+                                        </tbody>
+                                    </table>
+                                </div>
 
                                 {/* Pagination info */}
                                 {transactions?.count > 0 && (
