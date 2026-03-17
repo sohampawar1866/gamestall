@@ -33,8 +33,8 @@ export const getAdminStalls = async (req, res, next) => {
 
 export const createStall = async (req, res, next) => {
     try {
-        if (req.admin.role === 'stall_owner') {
-            return res.status(403).json({ error: 'Stall owners cannot create new stalls.' });
+        if (req.admin.role !== 'superadmin') {
+            return res.status(403).json({ error: 'Only superadmins can create stalls.' });
         }
 
         // Whitelist only safe fields — never trust raw req.body to prevent injecting is_active, id, etc.
@@ -58,6 +58,10 @@ export const updateStall = async (req, res, next) => {
         if (req.admin.role === 'stall_owner') {
             return res.status(403).json({ error: 'Stall owners cannot modify stalls.' });
         }
+        // Only superadmin can toggle stall active status
+        if (req.admin.role === 'admin' && 'is_active' in req.body) {
+            return res.status(403).json({ error: 'Admins cannot enable or disable stalls. Only superadmins can.' });
+        }
 
         const { stall_id } = req.params;
         const updates = req.body; // validated by zod
@@ -78,18 +82,7 @@ export const updateStall = async (req, res, next) => {
 };
 
 export const deleteStall = async (req, res, next) => {
-    try {
-        if (req.admin.role !== 'superadmin') {
-            return res.status(403).json({ error: 'Only superadmins can delete stalls.' });
-        }
-        const { stall_id } = req.params;
-        const { error } = await supabase.from('stalls').delete().eq('id', stall_id);
-        if (error) throw error;
-        clearStallCache();
-        res.json({ message: 'Stall deleted successfully.' });
-    } catch (err) {
-        next(err);
-    }
+    return res.status(403).json({ error: 'Stalls cannot be deleted. Use the disable toggle instead.' });
 };
 
 export const getAdminAccounts = async (req, res, next) => {
@@ -163,9 +156,8 @@ export const createAdmin = async (req, res, next) => {
 
 export const createStallOwner = async (req, res, next) => {
     try {
-        // Only admins and superadmins can create stall owner accounts
-        if (req.admin.role === 'stall_owner') {
-            return res.status(403).json({ error: 'Forbidden.' });
+        if (req.admin.role !== 'superadmin') {
+            return res.status(403).json({ error: 'Only superadmins can create stall owner accounts.' });
         }
 
         const { email, password, stall_id } = req.body;
@@ -435,19 +427,7 @@ export const updateGame = async (req, res, next) => {
 };
 
 export const deleteGame = async (req, res, next) => {
-    try {
-        if (req.admin.role === 'stall_owner') {
-            return res.status(403).json({ error: 'Stall owners cannot delete games.' });
-        }
-        const { game_id } = req.params;
-        const { error } = await supabase.from('games').delete().eq('id', game_id);
-
-        if (error) throw error;
-        clearStallCache();
-        res.json({ message: 'Game deleted successfully.' });
-    } catch (err) {
-        next(err);
-    }
+    return res.status(403).json({ error: 'Games cannot be deleted. Use the disable toggle instead.' });
 };
 
 // -------------------------------------------------------------
@@ -498,17 +478,5 @@ export const updateTier = async (req, res, next) => {
 };
 
 export const deleteTier = async (req, res, next) => {
-    try {
-        if (req.admin.role === 'stall_owner') {
-            return res.status(403).json({ error: 'Stall owners cannot delete tiers.' });
-        }
-        const { tier_id } = req.params;
-        const { error } = await supabase.from('tiers').delete().eq('id', tier_id);
-
-        if (error) throw error;
-        clearStallCache();
-        res.json({ message: 'Tier deleted successfully.' });
-    } catch (err) {
-        next(err);
-    }
+    return res.status(403).json({ error: 'Tiers cannot be deleted. Use the disable toggle instead.' });
 };

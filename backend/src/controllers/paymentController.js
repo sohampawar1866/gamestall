@@ -120,10 +120,10 @@ export const verifyPayment = async (req, res, next) => {
                 message: 'Payment already processed idempotently',
                 payment_id: order.id,
                 receipt: {
-                    game_name: order.games.name,
-                    stall_name: order.stalls.name,
-                    tier_name: order.tiers.name,
-                    tries: order.tiers.tries,
+                    game_name: order.games?.name || 'Deleted Game',
+                    stall_name: order.stalls?.name || 'Deleted Stall',
+                    tier_name: order.tiers?.name || 'Deleted Tier',
+                    tries: order.tiers?.tries || 0,
                     amount_paid: `₹${order.amount_paise / 100}`,
                     house_points_awarded: points,
                     transaction_id: razorpay_payment_id
@@ -166,10 +166,10 @@ export const verifyPayment = async (req, res, next) => {
             success: true,
             payment_id: paymentId,
             receipt: {
-                game_name: order.games.name,
-                stall_name: order.stalls.name,
-                tier_name: order.tiers.name,
-                tries: order.tiers.tries,
+                game_name: order.games?.name || 'Deleted Game',
+                stall_name: order.stalls?.name || 'Deleted Stall',
+                tier_name: order.tiers?.name || 'Deleted Tier',
+                tries: order.tiers?.tries || 0,
                 amount_paid: `₹${order.amount_paise / 100}`,
                 house_points_awarded: points,
                 transaction_id: razorpay_payment_id

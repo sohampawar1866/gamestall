@@ -132,18 +132,6 @@ export default function AdminDashboard() {
         onError: (err) => setSetupMsg({ type: 'error', text: err.response?.data?.error || 'Failed to create admin account.' }),
     });
 
-    // Delete stall mutation (superadmin only)
-    const deleteStallMutation = useMutation({
-        mutationFn: async (stallId) => {
-            const { data } = await api.delete(`/admin/stalls/${stallId}`);
-            return data;
-        },
-        onSuccess: () => {
-            setSetupMsg({ type: 'success', text: 'Stall deleted.' });
-            queryClient.invalidateQueries({ queryKey: ['admin-stalls'] });
-        },
-        onError: (err) => setSetupMsg({ type: 'error', text: err.response?.data?.error || 'Failed to delete stall.' }),
-    });
 
     const toggleStallMutation = useMutation({
         mutationFn: async ({ stallId, currentStatus }) => {
@@ -196,11 +184,6 @@ export default function AdminDashboard() {
         createAdminMutation.mutate(adminForm);
     };
 
-    const handleDeleteStall = (stallId, stallName) => {
-        if (!confirm(`Delete stall "${stallName}"? This cannot be undone.`)) return;
-        setSetupMsg(null);
-        deleteStallMutation.mutate(stallId);
-    };
 
     const handleDeleteAdmin = (adminId, email) => {
         if (!confirm(`Delete account for "${email}"? They will lose access immediately.`)) return;
@@ -233,17 +216,6 @@ export default function AdminDashboard() {
         onError: (err) => setSetupMsg({ type: 'error', text: err.response?.data?.error || 'Failed to update game status.' }),
     });
 
-    const deleteGameMutation = useMutation({
-        mutationFn: async (gameId) => {
-            const { data } = await api.delete(`/admin/games/${gameId}`);
-            return data;
-        },
-        onSuccess: () => {
-            setSetupMsg({ type: 'success', text: 'Game deleted.' });
-            queryClient.invalidateQueries({ queryKey: ['admin-stalls'] });
-        },
-        onError: (err) => setSetupMsg({ type: 'error', text: err.response?.data?.error || 'Failed to delete game.' }),
-    });
 
     const handleCreateGame = (e) => {
         e.preventDefault();
@@ -253,11 +225,6 @@ export default function AdminDashboard() {
         createGameMutation.mutate(body);
     };
 
-    const handleDeleteGame = (gameId, gameName) => {
-        if (!confirm(`Delete game "${gameName}"? This permanently removes it.`)) return;
-        setSetupMsg(null);
-        deleteGameMutation.mutate(gameId);
-    };
 
     // --- TIERS MANAGEMENT (Admin/Superadmin only) ---
     const [tierForm, setTierForm] = useState({ stall_id: '', game_id: '', name: '', tries: '', price_inr: '', description: '' });
@@ -290,17 +257,6 @@ export default function AdminDashboard() {
         onError: (err) => setSetupMsg({ type: 'error', text: err.response?.data?.error || 'Failed to update tier status.' }),
     });
 
-    const deleteTierMutation = useMutation({
-        mutationFn: async (tierId) => {
-            const { data } = await api.delete(`/admin/tiers/${tierId}`);
-            return data;
-        },
-        onSuccess: () => {
-            setSetupMsg({ type: 'success', text: 'Tier deleted.' });
-            queryClient.invalidateQueries({ queryKey: ['admin-stalls'] });
-        },
-        onError: (err) => setSetupMsg({ type: 'error', text: err.response?.data?.error || 'Failed to delete tier.' }),
-    });
 
     const handleCreateTier = (e) => {
         e.preventDefault();
@@ -315,11 +271,6 @@ export default function AdminDashboard() {
         createTierMutation.mutate(body);
     };
 
-    const handleDeleteTier = (tierId, tierName) => {
-        if (!confirm(`Delete tier "${tierName}"? This permanently removes it.`)) return;
-        setSetupMsg(null);
-        deleteTierMutation.mutate(tierId);
-    };
 
     // House config query (loaded once when entering Setup tab)
     const { data: houseConfigData } = useQuery({
@@ -445,8 +396,8 @@ export default function AdminDashboard() {
                                                 {/* Row 2: Game + Tier */}
                                                 <div className="flex items-center justify-between">
                                                     <div>
-                                                        <div className="text-sm font-medium" style={{ color: 'var(--color-cream)' }}>{tx.games?.name}</div>
-                                                        <div className="text-xs" style={{ color: 'var(--color-cream-muted)' }}>{tx.tiers?.name}</div>
+                                                        <div className="text-sm font-medium" style={{ color: 'var(--color-cream)' }}>{tx.games?.name || 'Deleted Game'}</div>
+                                                        <div className="text-xs" style={{ color: 'var(--color-cream-muted)' }}>{tx.tiers?.name || 'Deleted Tier'}</div>
                                                     </div>
                                                     <div className="text-right">
                                                         <div className="font-black text-lg" style={{ color: 'var(--color-primary)' }}>₹{tx.amount_paise / 100}</div>
@@ -525,8 +476,8 @@ export default function AdminDashboard() {
                                                             <div className="text-xs" style={{ color: 'var(--color-primary)' }}>{tx.profiles?.student_id || tx.student_id_str}</div>
                                                         </td>
                                                         <td className="p-2 sm:p-4">
-                                                            <div className="text-xs sm:text-sm font-medium whitespace-nowrap" style={{ color: 'var(--color-cream)' }}>{tx.games?.name}</div>
-                                                            <div className="text-xs" style={{ color: 'var(--color-cream-muted)' }}>{tx.tiers?.name}</div>
+                                                            <div className="text-xs sm:text-sm font-medium whitespace-nowrap" style={{ color: 'var(--color-cream)' }}>{tx.games?.name || 'Deleted Game'}</div>
+                                                            <div className="text-xs" style={{ color: 'var(--color-cream-muted)' }}>{tx.tiers?.name || 'Deleted Tier'}</div>
                                                         </td>
                                                         <td className="p-2 sm:p-4 font-bold whitespace-nowrap text-xs sm:text-sm" style={{ color: 'var(--color-primary)' }}>₹{tx.amount_paise / 100}</td>
                                                         <td className="p-2 sm:p-4">
@@ -579,7 +530,7 @@ export default function AdminDashboard() {
                                     {revenue?.per_stall?.map(stall => (
                                         <div key={stall.stall_id} className="glass-panel p-5 rounded-xl flex justify-between items-center" style={{ border: '1px solid rgba(192,88,0,0.2)' }}>
                                             <div>
-                                                <h4 className="font-bold text-lg" style={{ color: 'var(--color-cream)' }}>{stall.stall_name}</h4>
+                                                <h4 className="font-bold text-lg" style={{ color: 'var(--color-cream)' }}>{stall.stall_name || 'Deleted Stall'}</h4>
                                                 <p className="text-sm" style={{ color: 'var(--color-cream-muted)' }}>{stall.transaction_count} transactions</p>
                                             </div>
                                             <div className="text-right">
@@ -710,24 +661,14 @@ export default function AdminDashboard() {
                                                         <button
                                                             onClick={() => toggleGameMutation.mutate({ gameId: g.id, currentStatus: g.is_active !== false })}
                                                             disabled={toggleGameMutation.isPending}
-                                                            className="text-xs px-2 py-1 rounded font-medium transition-colors disabled:opacity-50"
+                                                            className="text-xs px-3 py-1 rounded-lg font-bold transition-colors disabled:opacity-50"
                                                             style={{
                                                                 background: g.is_active !== false ? 'rgba(34,197,94,0.15)' : 'rgba(234,179,8,0.15)',
                                                                 color: g.is_active !== false ? '#4ade80' : '#facc15',
                                                                 border: `1px solid ${g.is_active !== false ? 'rgba(34,197,94,0.3)' : 'rgba(234,179,8,0.3)'}`
                                                             }}>
-                                                            {g.is_active !== false ? 'Active' : 'Inactive'}
+                                                            {g.is_active !== false ? '✓ Active — click to disable' : '✗ Disabled — click to enable'}
                                                         </button>
-                                                        {isSuperAdmin && (
-                                                            <button
-                                                                onClick={() => handleDeleteGame(g.id, g.name)}
-                                                                disabled={deleteGameMutation.isPending}
-                                                                className="px-3 py-1 rounded-lg text-xs font-bold transition-colors disabled:opacity-50"
-                                                                style={{ background: 'rgba(239,68,68,0.15)', border: '1px solid rgba(239,68,68,0.4)', color: '#f87171' }}
-                                                            >
-                                                                Delete
-                                                            </button>
-                                                        )}
                                                     </div>
                                                 </div>
                                             ))}
@@ -813,24 +754,14 @@ export default function AdminDashboard() {
                                                         <button
                                                             onClick={() => toggleTierMutation.mutate({ tierId: t.id, currentStatus: t.is_active !== false })}
                                                             disabled={toggleTierMutation.isPending}
-                                                            className="text-xs px-2 py-1 rounded font-medium transition-colors disabled:opacity-50"
+                                                            className="text-xs px-3 py-1 rounded-lg font-bold transition-colors disabled:opacity-50"
                                                             style={{
                                                                 background: t.is_active !== false ? 'rgba(34,197,94,0.15)' : 'rgba(234,179,8,0.15)',
                                                                 color: t.is_active !== false ? '#4ade80' : '#facc15',
                                                                 border: `1px solid ${t.is_active !== false ? 'rgba(34,197,94,0.3)' : 'rgba(234,179,8,0.3)'}`
                                                             }}>
-                                                            {t.is_active !== false ? 'Active' : 'Inactive'}
+                                                            {t.is_active !== false ? '✓ Active — click to disable' : '✗ Disabled — click to enable'}
                                                         </button>
-                                                        {isSuperAdmin && (
-                                                            <button
-                                                                onClick={() => handleDeleteTier(t.id, t.name)}
-                                                                disabled={deleteTierMutation.isPending}
-                                                                className="px-3 py-1 rounded-lg text-xs font-bold transition-colors disabled:opacity-50"
-                                                                style={{ background: 'rgba(239,68,68,0.15)', border: '1px solid rgba(239,68,68,0.4)', color: '#f87171' }}
-                                                            >
-                                                                Delete
-                                                            </button>
-                                                        )}
                                                     </div>
                                                 </div>
                                             ))}
@@ -840,7 +771,7 @@ export default function AdminDashboard() {
                             </div>
                         </div>
 
-                        {/* Section 2.3: Create Stall Owner Account */}
+                        {isSuperAdmin && (
                         <div className="glass-panel p-4 sm:p-6 lg:p-8 rounded-xl sm:rounded-2xl lg:rounded-3xl" style={{ border: '1px solid rgba(74,222,128,0.2)' }}>
                             <h2 className="font-circus text-xl sm:text-2xl mb-1" style={{ color: 'var(--color-cream)' }}>🔑 Create Stall Owner Login</h2>
                             <p className="text-xs sm:text-sm mb-4 sm:mb-6" style={{ color: 'var(--color-cream-muted)' }}>
@@ -891,6 +822,7 @@ export default function AdminDashboard() {
                                 </form>
                             )}
                         </div>
+                        )}
 
                         {/* Section 3: Create Admin Account - Superadmin only */}
                         {isSuperAdmin && (
@@ -931,27 +863,30 @@ export default function AdminDashboard() {
                                                 <div className="text-xs font-mono mt-0.5" style={{ color: 'var(--color-cream-muted)' }}>{s.id}</div>
                                             </div>
                                             <div className="flex items-center gap-2 sm:gap-3 flex-wrap justify-end">
-                                                <button
-                                                    onClick={() => toggleStallMutation.mutate({ stallId: s.id, currentStatus: s.is_active !== false })}
-                                                    disabled={toggleStallMutation.isPending}
-                                                    className="text-xs px-2 py-1 rounded font-medium transition-colors disabled:opacity-50"
-                                                    style={{
-                                                        background: s.is_active !== false ? 'rgba(34,197,94,0.15)' : 'rgba(234,179,8,0.15)',
-                                                        color: s.is_active !== false ? '#4ade80' : '#facc15',
-                                                        border: `1px solid ${s.is_active !== false ? 'rgba(34,197,94,0.3)' : 'rgba(234,179,8,0.3)'}`
-                                                    }}
-                                                >
-                                                    {s.is_active !== false ? 'Active' : 'Inactive'}
-                                                </button>
                                                 {isSuperAdmin && (
                                                     <button
-                                                        onClick={() => handleDeleteStall(s.id, s.name)}
-                                                        disabled={deleteStallMutation.isPending}
-                                                        className="px-3 py-1 rounded-lg text-xs font-bold transition-colors disabled:opacity-50"
-                                                        style={{ background: 'rgba(239,68,68,0.15)', border: '1px solid rgba(239,68,68,0.4)', color: '#f87171' }}
+                                                        onClick={() => toggleStallMutation.mutate({ stallId: s.id, currentStatus: s.is_active !== false })}
+                                                        disabled={toggleStallMutation.isPending}
+                                                        className="text-xs px-3 py-1 rounded-lg font-bold transition-colors disabled:opacity-50"
+                                                        style={{
+                                                            background: s.is_active !== false ? 'rgba(34,197,94,0.15)' : 'rgba(234,179,8,0.15)',
+                                                            color: s.is_active !== false ? '#4ade80' : '#facc15',
+                                                            border: `1px solid ${s.is_active !== false ? 'rgba(34,197,94,0.3)' : 'rgba(234,179,8,0.3)'}`
+                                                        }}
                                                     >
-                                                        Delete
+                                                        {s.is_active !== false ? '✓ Active — click to disable' : '✗ Disabled — click to enable'}
                                                     </button>
+                                                )}
+                                                {!isSuperAdmin && (
+                                                    <span className="text-xs px-2 py-1 rounded font-medium"
+                                                        style={{
+                                                            background: s.is_active !== false ? 'rgba(34,197,94,0.15)' : 'rgba(234,179,8,0.15)',
+                                                            color: s.is_active !== false ? '#4ade80' : '#facc15',
+                                                            border: `1px solid ${s.is_active !== false ? 'rgba(34,197,94,0.3)' : 'rgba(234,179,8,0.3)'}`
+                                                        }}
+                                                    >
+                                                        {s.is_active !== false ? 'Active' : 'Inactive'}
+                                                    </span>
                                                 )}
                                             </div>
                                         </div>
