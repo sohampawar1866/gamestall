@@ -23,6 +23,7 @@ app.use(cors({
         if (!origin || allowedOrigins.includes(origin)) {
             callback(null, true);
         } else {
+            console.error(`[${new Date().toISOString()}] CORS Error: Origin '${origin}' not allowed.`);
             callback(new Error('Not allowed by CORS'));
         }
     },
