@@ -69,18 +69,32 @@ export default function DeveloperPage() {
                     </ul>
                 </div>
 
-                <a
-                    href="https://www.shaniai.tech"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="w-full sm:w-auto px-8 py-3 rounded-xl font-semibold text-sm transition-all active:scale-95"
-                    style={{
-                        background: 'linear-gradient(135deg, var(--color-primary-dark), var(--color-primary))',
-                        color: 'var(--color-cream)',
-                    }}
-                >
-                    Visit Portfolio ↗
-                </a>
+                <div className="flex flex-col sm:flex-row justify-center gap-4 w-full sm:w-auto">
+                    <a
+                        href="https://www.shaniai.tech"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="w-full sm:w-auto text-center px-8 py-3 rounded-xl font-semibold text-sm transition-all active:scale-95"
+                        style={{
+                            background: 'linear-gradient(135deg, var(--color-primary-dark), var(--color-primary))',
+                            color: 'var(--color-cream)',
+                        }}
+                    >
+                        Visit Portfolio ↗
+                    </a>
+                    <a
+                        href="https://www.linkedin.com/in/sohampawar1866/"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="w-full sm:w-auto text-center px-8 py-3 rounded-xl font-semibold text-sm transition-all active:scale-95"
+                        style={{
+                            border: '1px solid var(--color-primary)',
+                            color: 'var(--color-primary)',
+                        }}
+                    >
+                        Visit LinkedIn ↗
+                    </a>
+                </div>
             </main>
 
             <Footer />

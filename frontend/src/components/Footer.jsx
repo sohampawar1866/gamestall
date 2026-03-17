@@ -41,15 +41,13 @@ export default function Footer() {
                 </p>
                 <p className="text-[9px] sm:text-[10px] text-center mt-1" style={{ color: 'rgba(201,197,160,0.35)' }}>
                     Developed by{' '}
-                    <a
-                        href="https://www.shaniai.tech"
-                        target="_blank"
-                        rel="noopener noreferrer"
+                    <Link
+                        to="/developer"
                         className="font-semibold hover:underline transition-colors"
                         style={{ color: 'var(--color-primary)' }}
                     >
                         Soham Pawar
-                    </a>
+                    </Link>
                 </p>
             </div>
         </footer>
