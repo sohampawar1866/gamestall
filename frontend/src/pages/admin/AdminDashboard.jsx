@@ -567,30 +567,32 @@ export default function AdminDashboard() {
                         )}
 
                         {/* Section 1: Create New Stall */}
-                        <div className="glass-panel p-4 sm:p-6 lg:p-8 rounded-xl sm:rounded-2xl lg:rounded-3xl" style={{ border: '1px solid rgba(192,88,0,0.25)' }}>
-                            <h2 className="font-circus text-xl sm:text-2xl mb-1" style={{ color: 'var(--color-cream)' }}>➕ Create New Stall</h2>
-                            <p className="text-xs sm:text-sm mb-4 sm:mb-6" style={{ color: 'var(--color-cream-muted)' }}>
-                                Add a new game stall that will appear on the student homepage.
-                            </p>
-                            <form onSubmit={handleCreateStall} className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
-                                <InputField label="Stall Name" value={stallForm.name} onChange={e => setStallForm(s => ({ ...s, name: e.target.value }))} placeholder="e.g. Ring Toss Arena" required />
-                                <InputField label="Owner Name" value={stallForm.owner_name} onChange={e => setStallForm(s => ({ ...s, owner_name: e.target.value }))} placeholder="e.g. Rahul Sharma" required />
-                                <div className="md:col-span-2">
-                                    <InputField label="Description" value={stallForm.description} onChange={e => setStallForm(s => ({ ...s, description: e.target.value }))} placeholder="Short description of the stall" />
-                                </div>
-                                <InputField label="Owner Contact (optional)" value={stallForm.owner_contact} onChange={e => setStallForm(s => ({ ...s, owner_contact: e.target.value }))} placeholder="+91 98765 43210" />
-                                <div className="md:col-span-2 flex justify-end mt-2">
-                                    <button
-                                        type="submit"
-                                        disabled={createStallMutation.isPending}
-                                        className="w-full sm:w-auto px-6 sm:px-8 py-2.5 sm:py-3 rounded-lg sm:rounded-xl font-semibold transition-all disabled:opacity-60 disabled:cursor-not-allowed text-sm sm:text-base"
-                                        style={{ background: 'linear-gradient(135deg, var(--color-primary-dark), var(--color-primary))', color: 'var(--color-cream)' }}
-                                    >
-                                        {createStallMutation.isPending ? 'Creating...' : 'Create Stall'}
-                                    </button>
-                                </div>
-                            </form>
-                        </div>
+                        {isSuperAdmin && (
+                            <div className="glass-panel p-4 sm:p-6 lg:p-8 rounded-xl sm:rounded-2xl lg:rounded-3xl" style={{ border: '1px solid rgba(192,88,0,0.25)' }}>
+                                <h2 className="font-circus text-xl sm:text-2xl mb-1" style={{ color: 'var(--color-cream)' }}>➕ Create New Stall</h2>
+                                <p className="text-xs sm:text-sm mb-4 sm:mb-6" style={{ color: 'var(--color-cream-muted)' }}>
+                                    Add a new game stall that will appear on the student homepage.
+                                </p>
+                                <form onSubmit={handleCreateStall} className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
+                                    <InputField label="Stall Name" value={stallForm.name} onChange={e => setStallForm(s => ({ ...s, name: e.target.value }))} placeholder="e.g. Ring Toss Arena" required />
+                                    <InputField label="Owner Name" value={stallForm.owner_name} onChange={e => setStallForm(s => ({ ...s, owner_name: e.target.value }))} placeholder="e.g. Rahul Sharma" required />
+                                    <div className="md:col-span-2">
+                                        <InputField label="Description" value={stallForm.description} onChange={e => setStallForm(s => ({ ...s, description: e.target.value }))} placeholder="Short description of the stall" />
+                                    </div>
+                                    <InputField label="Owner Contact (optional)" value={stallForm.owner_contact} onChange={e => setStallForm(s => ({ ...s, owner_contact: e.target.value }))} placeholder="+91 98765 43210" />
+                                    <div className="md:col-span-2 flex justify-end mt-2">
+                                        <button
+                                            type="submit"
+                                            disabled={createStallMutation.isPending}
+                                            className="w-full sm:w-auto px-6 sm:px-8 py-2.5 sm:py-3 rounded-lg sm:rounded-xl font-semibold transition-all disabled:opacity-60 disabled:cursor-not-allowed text-sm sm:text-base"
+                                            style={{ background: 'linear-gradient(135deg, var(--color-primary-dark), var(--color-primary))', color: 'var(--color-cream)' }}
+                                        >
+                                            {createStallMutation.isPending ? 'Creating...' : 'Create Stall'}
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                        )}
 
                         {/* Section 2.1: Manage Games */}
                         <div className="glass-panel p-4 sm:p-6 lg:p-8 rounded-xl sm:rounded-2xl lg:rounded-3xl" style={{ border: '1px solid rgba(56,189,248,0.25)' }}>
