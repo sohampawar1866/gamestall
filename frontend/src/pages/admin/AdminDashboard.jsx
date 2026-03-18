@@ -373,7 +373,7 @@ export default function AdminDashboard() {
                                         const statusStyle = STATUS_COLORS[tx.status] || STATUS_COLORS.default;
                                         const isSuccess = tx.status === 'paid' || tx.status === 'captured';
                                         return (
-                                            <div key={tx.id} className="p-4 space-y-3" style={{ 
+                                            <div key={tx.id} className="p-4 space-y-3" style={{
                                                 borderBottom: '1px solid rgba(192,88,0,0.15)',
                                                 background: isSuccess ? 'rgba(21,128,61,0.12)' : 'transparent',
                                                 borderLeft: isSuccess ? '3px solid rgba(74,222,128,0.5)' : '3px solid transparent',
@@ -518,14 +518,19 @@ export default function AdminDashboard() {
                             <div className="p-8 glass-panel rounded-2xl text-center" style={{ color: 'var(--color-cream-muted)' }}>Loading revenue stats...</div>
                         ) : (
                             <>
-                                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6">
-                                    <div className="glass-panel p-4 sm:p-6 rounded-xl sm:rounded-2xl" style={{ border: '1px solid rgba(192,88,0,0.35)' }}>
-                                        <h3 className="text-xs sm:text-sm font-bold uppercase mb-1 sm:mb-2" style={{ color: 'var(--color-cream-muted)' }}>Total Collected</h3>
-                                        <div className="text-xl sm:text-4xl font-black" style={{ color: 'var(--color-cream)' }}>₹{(revenue?.total_collected_paise || 0) / 100}</div>
+                                {/* Total Collected — hidden from stall owners, only admin/superadmin see the combined platform total */}
+                                {!isStallOwner && (
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6">
+                                        <div className="glass-panel p-4 sm:p-6 rounded-xl sm:rounded-2xl" style={{ border: '1px solid rgba(192,88,0,0.35)' }}>
+                                            <h3 className="text-xs sm:text-sm font-bold uppercase mb-1 sm:mb-2" style={{ color: 'var(--color-cream-muted)' }}>Total Collected (All Stalls)</h3>
+                                            <div className="text-xl sm:text-4xl font-black" style={{ color: 'var(--color-cream)' }}>₹{(revenue?.total_collected_paise || 0) / 100}</div>
+                                        </div>
                                     </div>
-                                </div>
+                                )}
 
-                                <h2 className="text-lg sm:text-xl font-bold mt-8 sm:mt-10 mb-3 sm:mb-4" style={{ color: 'var(--color-cream)' }}>Stall Performance</h2>
+                                <h2 className="text-lg sm:text-xl font-bold mt-6 sm:mt-8 mb-3 sm:mb-4" style={{ color: 'var(--color-cream)' }}>
+                                    {isStallOwner ? 'Your Stall Performance' : 'Stall Performance'}
+                                </h2>
                                 <div className="space-y-6">
                                     {revenue?.per_stall?.map(stall => (
                                         <div key={stall.stall_id} className="glass-panel p-3 sm:p-5 rounded-xl" style={{ border: '1px solid rgba(192,88,0,0.3)' }}>
@@ -814,56 +819,56 @@ export default function AdminDashboard() {
                         </div>
 
                         {isSuperAdmin && (
-                        <div className="glass-panel p-4 sm:p-6 lg:p-8 rounded-xl sm:rounded-2xl lg:rounded-3xl" style={{ border: '1px solid rgba(74,222,128,0.2)' }}>
-                            <h2 className="font-circus text-xl sm:text-2xl mb-1" style={{ color: 'var(--color-cream)' }}>🔑 Create Stall Owner Login</h2>
-                            <p className="text-xs sm:text-sm mb-4 sm:mb-6" style={{ color: 'var(--color-cream-muted)' }}>
-                                Assign an email + password login to a specific stall. The owner can then log in at <span className="font-mono text-xs px-1 py-0.5 rounded" style={{ background: 'rgba(192,88,0,0.2)', color: 'var(--color-primary)' }}>/admin/login</span> to view their stall's data.
-                            </p>
+                            <div className="glass-panel p-4 sm:p-6 lg:p-8 rounded-xl sm:rounded-2xl lg:rounded-3xl" style={{ border: '1px solid rgba(74,222,128,0.2)' }}>
+                                <h2 className="font-circus text-xl sm:text-2xl mb-1" style={{ color: 'var(--color-cream)' }}>🔑 Create Stall Owner Login</h2>
+                                <p className="text-xs sm:text-sm mb-4 sm:mb-6" style={{ color: 'var(--color-cream-muted)' }}>
+                                    Assign an email + password login to a specific stall. The owner can then log in at <span className="font-mono text-xs px-1 py-0.5 rounded" style={{ background: 'rgba(192,88,0,0.2)', color: 'var(--color-primary)' }}>/admin/login</span> to view their stall's data.
+                                </p>
 
-                            {loadingStalls ? (
-                                <div style={{ color: 'var(--color-cream-muted)' }}>Loading stalls...</div>
-                            ) : !stallsList?.length ? (
-                                <div className="p-3 sm:p-4 rounded-lg sm:rounded-xl text-xs sm:text-sm" style={{ background: 'rgba(234,179,8,0.1)', border: '1px solid rgba(234,179,8,0.3)', color: '#facc15' }}>
-                                    ⚠️ No stalls created yet. Create a stall above before setting up an owner account.
-                                </div>
-                            ) : (
-                                <form onSubmit={handleCreateOwner} className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
-                                    <div className="md:col-span-2">
-                                        <label className="block text-xs sm:text-sm font-medium mb-1" style={{ color: 'var(--color-cream-muted)' }}>
-                                            Assign to Stall <span style={{ color: '#f87171' }}>*</span>
-                                        </label>
-                                        <select
-                                            value={ownerForm.stall_id}
-                                            onChange={e => setOwnerForm(s => ({ ...s, stall_id: e.target.value }))}
-                                            required
-                                            className="w-full rounded-lg sm:rounded-xl px-3 py-2.5 sm:px-4 sm:py-3 focus:outline-none transition-all text-sm sm:text-base"
-                                            style={{
-                                                background: 'rgba(28,15,5,0.8)',
-                                                border: '1px solid rgba(192,88,0,0.4)',
-                                                color: ownerForm.stall_id ? 'var(--color-cream)' : 'var(--color-cream-muted)',
-                                            }}
-                                        >
-                                            <option value="">-- Select a Stall --</option>
-                                            {stallsList.map(s => (
-                                                <option key={s.id} value={s.id}>{s.name}</option>
-                                            ))}
-                                        </select>
+                                {loadingStalls ? (
+                                    <div style={{ color: 'var(--color-cream-muted)' }}>Loading stalls...</div>
+                                ) : !stallsList?.length ? (
+                                    <div className="p-3 sm:p-4 rounded-lg sm:rounded-xl text-xs sm:text-sm" style={{ background: 'rgba(234,179,8,0.1)', border: '1px solid rgba(234,179,8,0.3)', color: '#facc15' }}>
+                                        ⚠️ No stalls created yet. Create a stall above before setting up an owner account.
                                     </div>
-                                    <InputField label="Owner Email" type="email" value={ownerForm.email} onChange={e => setOwnerForm(s => ({ ...s, email: e.target.value }))} placeholder="owner@stallname.com" required />
-                                    <InputField label="Password" type="password" value={ownerForm.password} onChange={e => setOwnerForm(s => ({ ...s, password: e.target.value }))} placeholder="Min. 8 characters" required />
-                                    <div className="md:col-span-2 flex justify-end mt-2">
-                                        <button
-                                            type="submit"
-                                            disabled={createOwnerMutation.isPending}
-                                            className="w-full sm:w-auto px-6 sm:px-8 py-2.5 sm:py-3 rounded-lg sm:rounded-xl font-semibold transition-all disabled:opacity-60 disabled:cursor-not-allowed text-sm sm:text-base"
-                                            style={{ background: 'rgba(34,197,94,0.2)', border: '1px solid rgba(74,222,128,0.4)', color: '#4ade80' }}
-                                        >
-                                            {createOwnerMutation.isPending ? 'Creating Account...' : 'Create Owner Account'}
-                                        </button>
-                                    </div>
-                                </form>
-                            )}
-                        </div>
+                                ) : (
+                                    <form onSubmit={handleCreateOwner} className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
+                                        <div className="md:col-span-2">
+                                            <label className="block text-xs sm:text-sm font-medium mb-1" style={{ color: 'var(--color-cream-muted)' }}>
+                                                Assign to Stall <span style={{ color: '#f87171' }}>*</span>
+                                            </label>
+                                            <select
+                                                value={ownerForm.stall_id}
+                                                onChange={e => setOwnerForm(s => ({ ...s, stall_id: e.target.value }))}
+                                                required
+                                                className="w-full rounded-lg sm:rounded-xl px-3 py-2.5 sm:px-4 sm:py-3 focus:outline-none transition-all text-sm sm:text-base"
+                                                style={{
+                                                    background: 'rgba(28,15,5,0.8)',
+                                                    border: '1px solid rgba(192,88,0,0.4)',
+                                                    color: ownerForm.stall_id ? 'var(--color-cream)' : 'var(--color-cream-muted)',
+                                                }}
+                                            >
+                                                <option value="">-- Select a Stall --</option>
+                                                {stallsList.map(s => (
+                                                    <option key={s.id} value={s.id}>{s.name}</option>
+                                                ))}
+                                            </select>
+                                        </div>
+                                        <InputField label="Owner Email" type="email" value={ownerForm.email} onChange={e => setOwnerForm(s => ({ ...s, email: e.target.value }))} placeholder="owner@stallname.com" required />
+                                        <InputField label="Password" type="password" value={ownerForm.password} onChange={e => setOwnerForm(s => ({ ...s, password: e.target.value }))} placeholder="Min. 8 characters" required />
+                                        <div className="md:col-span-2 flex justify-end mt-2">
+                                            <button
+                                                type="submit"
+                                                disabled={createOwnerMutation.isPending}
+                                                className="w-full sm:w-auto px-6 sm:px-8 py-2.5 sm:py-3 rounded-lg sm:rounded-xl font-semibold transition-all disabled:opacity-60 disabled:cursor-not-allowed text-sm sm:text-base"
+                                                style={{ background: 'rgba(34,197,94,0.2)', border: '1px solid rgba(74,222,128,0.4)', color: '#4ade80' }}
+                                            >
+                                                {createOwnerMutation.isPending ? 'Creating Account...' : 'Create Owner Account'}
+                                            </button>
+                                        </div>
+                                    </form>
+                                )}
+                            </div>
                         )}
 
                         {/* Section 3: Create Admin Account - Superadmin only */}
