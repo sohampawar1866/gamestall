@@ -163,6 +163,11 @@ export default function PaymentModal({ tier, game, onClose }) {
                 <p className="text-center text-xs mt-4" style={{ color: 'var(--color-cream-muted)' }}>
                     By continuing, you agree to our terms and conditions.
                 </p>
+
+                {/* Advisory note for payment failures */}
+                <div className="mt-4 p-3 rounded-xl text-xs text-center" style={{ background: 'rgba(234,179,8,0.08)', border: '1px solid rgba(234,179,8,0.25)', color: '#fbbf24' }}>
+                    ⚠️ If money was deducted from your account but the payment didn't go through, don't worry — <strong>show this screen to the stall owner</strong>. They can check and verify the payment from their end.
+                </div>
             </div>
         </div>
     );

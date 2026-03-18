@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useQuery, useQueryClient, useMutation } from '@tanstack/react-query';
 import api from '../../utils/api';
 import Navbar from '../../components/Navbar';
@@ -35,6 +36,7 @@ const InputField = ({ label, type = 'text', value, onChange, placeholder, requir
 );
 
 export default function AdminDashboard() {
+    const navigate = useNavigate();
     const [activeTab, setActiveTab] = useState('transactions');
     const queryClient = useQueryClient();
     const [verifyingId, setVerifyingId] = useState(null);
@@ -610,6 +612,22 @@ export default function AdminDashboard() {
                                 {setupMsg.text}
                             </div>
                         )}
+
+                        {/* Read Instructions Banner */}
+                        <button
+                            onClick={() => navigate('/admin/instructions')}
+                            className="w-full flex items-center justify-between px-4 sm:px-6 py-3 sm:py-4 rounded-xl sm:rounded-2xl transition-all active:scale-[0.98]"
+                            style={{ background: 'rgba(56,189,248,0.08)', border: '1px solid rgba(56,189,248,0.3)', color: '#38bdf8' }}
+                        >
+                            <div className="flex items-center gap-3">
+                                <span className="text-xl">📖</span>
+                                <div className="text-left">
+                                    <div className="font-bold text-sm sm:text-base">Read Instructions</div>
+                                    <div className="text-xs opacity-60">Feature guide & things to avoid — tailored to your role</div>
+                                </div>
+                            </div>
+                            <span className="text-lg opacity-60">→</span>
+                        </button>
 
                         {/* Section 1: Create New Stall */}
                         {isSuperAdmin && (

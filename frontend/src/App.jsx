@@ -11,6 +11,7 @@ import StallPage from './pages/StallPage';
 import ReceiptPage from './pages/ReceiptPage';
 import HistoryPage from './pages/HistoryPage';
 import AdminDashboard from './pages/admin/AdminDashboard';
+import InstructionsPage from './pages/admin/InstructionsPage';
 import HouseRankingsPage from './pages/HouseRankingsPage';
 import ContactPage from './pages/ContactPage';
 import { PrivacyPolicyPage, TermsPage, RefundPolicyPage } from './pages/PolicyPages';
@@ -69,6 +70,7 @@ function App() {
               <Route path="/history" element={<ProtectedRoute><HistoryPage /></ProtectedRoute>} />
 
               <Route path="/admin" element={<RequireAdmin><AdminDashboard /></RequireAdmin>} />
+              <Route path="/admin/instructions" element={<RequireAdmin><InstructionsPage /></RequireAdmin>} />
 
               {/* Public policy pages - no auth required */}
               <Route path="/contact" element={<ContactPage />} />
