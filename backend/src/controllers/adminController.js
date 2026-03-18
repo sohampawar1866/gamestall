@@ -241,26 +241,103 @@ export const getTransactions = async (req, res, next) => {
 
 export const getRevenueReport = async (req, res, next) => {
     try {
-        let { data: allocations, error } = await supabase
-            .from('stall_revenue_aggregation')
-            .select('*');
+        const isStallOwner = req.admin.role === 'stall_owner';
 
-        if (error) throw error;
+        let query = supabase
+            .from('orders')
+            .select(`
+                id,
+                stall_id,
+                game_id,
+                tier_id,
+                stalls ( name ),
+                games ( name ),
+                tiers ( name ),
+                payments ( amount_paise )
+            `)
+            .eq('status', 'paid'); // Only count successfully paid orders
 
-        // If stall_owner, isolate their allocations ONLY
-        if (req.admin.role === 'stall_owner') {
-            allocations = allocations.filter(a => a.stall_id === req.admin.stall_id);
+        // Stall owner: filter at database level on orders.stall_id (correct PostgREST syntax)
+        if (isStallOwner) {
+            query = query.eq('stall_id', req.admin.stall_id);
         }
 
-        let totalCollected = 0;
+        const { data: orders, error } = await query;
+        if (error) throw error;
 
-        allocations.forEach(a => {
-            totalCollected += a.total_paise || 0;
+        let totalCollected = 0;
+        const stallMap = new Map();
+
+        orders.forEach(order => {
+            // Each paid order has exactly one payment entry
+            const payment = order.payments?.[0];
+            const amount = payment?.amount_paise || 0;
+
+            if (!amount || !order.stalls) return;
+
+            totalCollected += amount;
+
+            const stallId = order.stall_id;
+            const stallName = order.stalls.name || 'Unknown Stall';
+            const gameId = order.game_id;
+            const gameName = order.games?.name || 'Unknown Game';
+            const tierId = order.tier_id;
+            const tierName = order.tiers?.name || 'Unknown Tier';
+
+            // Get or create stall entry
+            if (!stallMap.has(stallId)) {
+                stallMap.set(stallId, {
+                    stall_id: stallId,
+                    stall_name: stallName,
+                    total_paise: 0,
+                    transaction_count: 0,
+                    games: new Map()
+                });
+            }
+            const stallData = stallMap.get(stallId);
+            stallData.total_paise += amount;
+            stallData.transaction_count += 1;
+
+            // Get or create game entry
+            if (!stallData.games.has(gameId)) {
+                stallData.games.set(gameId, {
+                    game_id: gameId,
+                    game_name: gameName,
+                    total_paise: 0,
+                    transaction_count: 0,
+                    tiers: new Map()
+                });
+            }
+            const gameData = stallData.games.get(gameId);
+            gameData.total_paise += amount;
+            gameData.transaction_count += 1;
+
+            // Get or create tier entry
+            if (!gameData.tiers.has(tierId)) {
+                gameData.tiers.set(tierId, {
+                    tier_id: tierId,
+                    tier_name: tierName,
+                    total_paise: 0,
+                    transaction_count: 0
+                });
+            }
+            const tierData = gameData.tiers.get(tierId);
+            tierData.total_paise += amount;
+            tierData.transaction_count += 1;
         });
+
+        // Convert Maps to Arrays for JSON response
+        const formattedStalls = Array.from(stallMap.values()).map(stall => ({
+            ...stall,
+            games: Array.from(stall.games.values()).map(game => ({
+                ...game,
+                tiers: Array.from(game.tiers.values())
+            }))
+        }));
 
         res.json({
             total_collected_paise: totalCollected,
-            per_stall: allocations
+            per_stall: formattedStalls
         });
 
     } catch (err) {

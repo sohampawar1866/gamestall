@@ -526,17 +526,57 @@ export default function AdminDashboard() {
                                 </div>
 
                                 <h2 className="text-lg sm:text-xl font-bold mt-8 sm:mt-10 mb-3 sm:mb-4" style={{ color: 'var(--color-cream)' }}>Stall Performance</h2>
-                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div className="space-y-6">
                                     {revenue?.per_stall?.map(stall => (
-                                        <div key={stall.stall_id} className="glass-panel p-5 rounded-xl flex justify-between items-center" style={{ border: '1px solid rgba(192,88,0,0.2)' }}>
-                                            <div>
-                                                <h4 className="font-bold text-lg" style={{ color: 'var(--color-cream)' }}>{stall.stall_name || 'Deleted Stall'}</h4>
-                                                <p className="text-sm" style={{ color: 'var(--color-cream-muted)' }}>{stall.transaction_count} transactions</p>
+                                        <div key={stall.stall_id} className="glass-panel p-3 sm:p-5 rounded-xl" style={{ border: '1px solid rgba(192,88,0,0.3)' }}>
+                                            {/* Stall Header */}
+                                            <div className="flex justify-between items-start mb-3 pb-3 border-b" style={{ borderColor: 'rgba(192,88,0,0.2)' }}>
+                                                <div className="flex-1 min-w-0 mr-3">
+                                                    <h4 className="font-bold text-base sm:text-xl truncate" style={{ color: 'var(--color-cream)' }}>🎪 {stall.stall_name || 'Deleted Stall'}</h4>
+                                                    <p className="text-xs sm:text-sm mt-0.5" style={{ color: 'var(--color-cream-muted)' }}>{stall.transaction_count} transactions</p>
+                                                </div>
+                                                <div className="text-right flex-shrink-0">
+                                                    <div className="text-xl sm:text-2xl font-black" style={{ color: '#4ade80' }}>₹{(stall.total_paise || 0) / 100}</div>
+                                                    <div className="text-[10px] sm:text-xs" style={{ color: 'var(--color-cream-muted)' }}>Stall Revenue</div>
+                                                </div>
                                             </div>
-                                            <div className="text-right">
-                                                <div className="text-xl font-black" style={{ color: '#4ade80' }}>₹{(stall.total_paise || 0) / 100}</div>
-                                                <div className="text-xs" style={{ color: 'var(--color-cream-muted)' }}>Total generated</div>
-                                            </div>
+
+                                            {/* Games List */}
+                                            {stall.games && stall.games.length > 0 ? (
+                                                <div className="space-y-3">
+                                                    {stall.games.map(game => (
+                                                        <div key={game.game_id} className="rounded-lg p-2.5 sm:p-3" style={{ background: 'rgba(28,15,5,0.4)', border: '1px solid rgba(56,189,248,0.2)' }}>
+                                                            {/* Game Header */}
+                                                            <div className="flex justify-between items-start gap-2 mb-2">
+                                                                <div className="flex-1 min-w-0">
+                                                                    <div className="font-semibold text-sm sm:text-base truncate" style={{ color: 'var(--color-cream)' }}>🎯 {game.game_name || 'Deleted Game'}</div>
+                                                                    <span className="inline-block mt-0.5 text-[10px] sm:text-xs px-1.5 py-0.5 rounded-full" style={{ background: 'rgba(56,189,248,0.15)', color: '#38bdf8' }}>{game.transaction_count} transactions</span>
+                                                                </div>
+                                                                <div className="font-bold text-base sm:text-lg flex-shrink-0" style={{ color: '#4ade80' }}>₹{(game.total_paise || 0) / 100}</div>
+                                                            </div>
+
+                                                            {/* Tiers List */}
+                                                            {game.tiers && game.tiers.length > 0 ? (
+                                                                <div className="mt-1.5 space-y-1.5">
+                                                                    {game.tiers.map(tier => (
+                                                                        <div key={tier.tier_id} className="flex items-center justify-between gap-2 px-2.5 py-2 rounded-md" style={{ background: 'rgba(236,72,153,0.1)', border: '1px solid rgba(236,72,153,0.2)' }}>
+                                                                            <div className="flex items-center gap-1 min-w-0 flex-1">
+                                                                                <span className="text-sm truncate" style={{ color: 'var(--color-cream-muted)' }}>🎟️ {tier.tier_name || 'Deleted Tier'}</span>
+                                                                                <span className="text-[10px] opacity-50 flex-shrink-0">({tier.transaction_count})</span>
+                                                                            </div>
+                                                                            <span className="font-semibold text-sm flex-shrink-0" style={{ color: 'var(--color-cream)' }}>₹{(tier.total_paise || 0) / 100}</span>
+                                                                        </div>
+                                                                    ))}
+                                                                </div>
+                                                            ) : (
+                                                                <div className="text-xs italic" style={{ color: 'var(--color-cream-muted)' }}>No tier data.</div>
+                                                            )}
+                                                        </div>
+                                                    ))}
+                                                </div>
+                                            ) : (
+                                                <div className="text-sm italic text-center py-2" style={{ color: 'var(--color-cream-muted)' }}>No games data available.</div>
+                                            )}
                                         </div>
                                     ))}
                                     {(!revenue?.per_stall || revenue.per_stall.length === 0) && (

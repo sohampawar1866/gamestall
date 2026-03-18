@@ -58,12 +58,16 @@ export const googleLogin = async (req, res, next) => {
 
             const house = crypto.randomInt(0, 4); // 0, 1, 2, 3
 
+            // Generate a random unusable placeholder hash — Google users never log in with a password
+            const unusablePasswordHash = await bcrypt.hash(crypto.randomBytes(32).toString('hex'), 10);
+
             const { data: newUser, error: insertError } = await supabase
                 .from('students')
                 .insert({
                     name,
                     email,
                     student_id,
+                    password_hash: unusablePasswordHash,
                     id_type: 'GAMEID',
                     house
                 })
@@ -91,8 +95,8 @@ export const googleLogin = async (req, res, next) => {
 
         res.status(200).json({ token, student });
     } catch (error) {
-        console.error("Google Auth Error:", error);
-        res.status(401).json({ error: 'Invalid Google Identity Token' });
+        console.error('Google Auth Error:', error);
+        next(error);
     }
 };
 
