@@ -423,7 +423,10 @@ export default function AdminDashboard() {
                                                     <div className="text-right">
                                                         <div className="font-black text-lg" style={{ color: 'var(--color-primary)' }}>₹{tx.amount_paise / 100}</div>
                                                         <div className="text-[10px] font-mono mt-0.5" style={{ color: 'rgba(253,251,212,0.4)' }}>
-                                                            {new Date(tx.created_at).toLocaleDateString()}
+                                                            {new Date(tx.created_at).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true })}
+                                                        </div>
+                                                        <div className="text-[10px] font-mono" style={{ color: 'rgba(253,251,212,0.4)' }}>
+                                                            {new Date(tx.created_at).toLocaleDateString('en-GB')}
                                                         </div>
                                                     </div>
                                                 </div>
@@ -517,8 +520,9 @@ export default function AdminDashboard() {
                                                                 {statusStyle.label}
                                                             </span>
                                                         </td>
-                                                        <td className="p-2 sm:p-4 text-xs font-mono whitespace-nowrap" style={{ color: 'var(--color-cream-muted)' }}>
-                                                            {new Date(tx.created_at).toLocaleString()}
+                                                        <td className="p-2 sm:p-4 text-xs font-mono whitespace-nowrap align-middle" style={{ color: 'var(--color-cream-muted)' }}>
+                                                            <div>{new Date(tx.created_at).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true })}</div>
+                                                            <div className="opacity-60">{new Date(tx.created_at).toLocaleDateString('en-GB')}</div>
                                                         </td>
                                                     </tr>
                                                 );
