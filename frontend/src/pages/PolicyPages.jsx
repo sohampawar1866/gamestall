@@ -21,7 +21,10 @@ function PolicyPageShell({ title, subtitle, children }) {
                     <Link to="/" className="font-circus text-base sm:text-xl" style={{ color: 'var(--color-cream)' }}>
                         Abhivyakti <span style={{ color: 'var(--color-primary)' }}>Games</span>
                     </Link>
-                    <Link to="/" className="text-xs sm:text-sm transition-colors hover:underline" style={{ color: 'var(--color-cream-muted)' }}>
+                    <Link to="/" className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 sm:px-4 sm:py-2 rounded-lg text-xs sm:text-sm font-bold transition-all shadow-md hover:-translate-y-0.5"
+                        style={{ background: 'rgba(192,88,0,0.15)', color: 'var(--color-primary)', border: '1px solid rgba(192,88,0,0.3)' }}
+                        onMouseEnter={e => { e.currentTarget.style.background = 'rgba(192,88,0,0.25)'; e.currentTarget.style.color = '#fff'; }}
+                        onMouseLeave={e => { e.currentTarget.style.background = 'rgba(192,88,0,0.15)'; e.currentTarget.style.color = 'var(--color-primary)'; }}>
                         ← Back to Home
                     </Link>
                 </div>
