@@ -62,7 +62,7 @@ const SECTIONS = {
                 title: 'Transactions & Revenue',
                 content: [
                     'View live payments and total revenue across all stalls in the fest.',
-                    'Use the 🔄 Recheck button next to a transaction if a student\\'s payment is stuck on "Pending".',
+                    "Use the 🔄 Recheck button next to a transaction if a student's payment is stuck on 'Pending'.",
                 ]
             },
         ]
@@ -95,7 +95,7 @@ const SECTIONS = {
                 icon: '❌',
                 title: 'Limits',
                 content: [
-                    'You cannot see other stalls\\' data, edit prices, or issue refunds.',
+                    "You cannot see other stalls' data, edit prices, or issue refunds.",
                 ]
             },
         ]
