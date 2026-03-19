@@ -1,6 +1,6 @@
-import { useEffect } from 'react';
-import { useQuery } from '@tanstack/react-query';
-import { Link } from 'react-router-dom';
+import { useState, useEffect } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { Link, useNavigate } from 'react-router-dom';
 import api from '../utils/api';
 import Navbar from '../components/Navbar';
 
@@ -24,6 +24,48 @@ export default function HistoryPage() {
             return data;
         },
     });
+
+    const navigate = useNavigate();
+    const queryClient = useQueryClient();
+    const [openingReceiptId, setOpeningReceiptId] = useState(null);
+
+    const handleOpenReceipt = async (tx) => {
+        if (tx.status !== 'paid' && tx.status !== 'captured') return;
+        setOpeningReceiptId(tx.id);
+        try {
+            const { data } = await api.get(`/payments/receipt/${tx.id}`);
+            navigate('/receipt', { state: { receipt: data } });
+        } catch (err) {
+            console.error('Failed to load receipt:', err);
+            alert('Could not load receipt at this time.');
+            setOpeningReceiptId(null);
+        }
+    };
+
+    // Silently auto-resolve any Pending transactions
+    useEffect(() => {
+        if (!historyData?.history) return;
+
+        const syncPendingOrders = async () => {
+            const pendingOrders = historyData.history.filter(tx => tx.status === 'created');
+            if (pendingOrders.length === 0) return;
+
+            const results = await Promise.allSettled(
+                pendingOrders.map(async (tx) => {
+                    const { data } = await api.post(`/payments/sync-status/${tx.id}`);
+                    return data.status;
+                })
+            );
+
+            // If any transaction changed state, trigger a single unified query refresh
+            if (results.some(r => r.status === 'fulfilled' && r.value !== 'created')) {
+                queryClient.invalidateQueries({ queryKey: ['my-history'] });
+            }
+        };
+
+        syncPendingOrders();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [historyData?.history]);
 
     return (
         <div className="min-h-screen pb-20">
@@ -81,15 +123,28 @@ export default function HistoryPage() {
                     <div className="space-y-4">
                         {historyData.history.map((tx) => {
                             const statusStyle = STATUS_COLORS[tx.status?.toLowerCase()] || STATUS_COLORS.default;
+                            const isClickable = tx.status === 'paid' || tx.status === 'captured';
 
                             return (
-                                <div key={tx.id} className="glass-panel p-4 sm:p-6 rounded-xl md:rounded-2xl flex flex-col gap-3 transition-all hover:-translate-y-1" style={{ border: '1px solid rgba(192,88,0,0.25)' }}>
+                                <div
+                                    key={tx.id}
+                                    onClick={() => isClickable && handleOpenReceipt(tx)}
+                                    className={`glass-panel p-4 sm:p-6 rounded-xl md:rounded-2xl flex flex-col gap-3 transition-all duration-300 ${isClickable ? 'cursor-pointer hover:-translate-y-1 hover:shadow-lg hover:border-orange-500/50' : 'opacity-80'}`}
+                                    style={{ border: '1px solid rgba(192,88,0,0.25)' }}
+                                >
                                     <div className="flex-1">
-                                        <div className="flex flex-wrap items-center gap-2 mb-1">
-                                            <h3 className="font-bold text-base md:text-lg" style={{ color: 'var(--color-cream)' }}>{tx.game_name || 'Deleted Game'}</h3>
-                                            <span className="px-2.5 py-0.5 rounded-full text-xs font-bold tracking-wide" style={{ background: statusStyle.bg, color: statusStyle.color }}>
-                                                {statusStyle.label}
-                                            </span>
+                                        <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
+                                            <div className="flex items-center gap-2">
+                                                <h3 className="font-bold text-base md:text-lg" style={{ color: 'var(--color-cream)' }}>{tx.game_name || 'Deleted Game'}</h3>
+                                                <span className="px-2.5 py-0.5 rounded-full text-xs font-bold tracking-wide" style={{ background: statusStyle.bg, color: statusStyle.color }}>
+                                                    {statusStyle.label}
+                                                </span>
+                                            </div>
+                                            {isClickable && (
+                                                <span className="text-xs font-medium px-2 py-1 rounded bg-black/30" style={{ color: 'var(--color-primary)' }}>
+                                                    {openingReceiptId === tx.id ? 'Loading...' : '📄 View Receipt'}
+                                                </span>
+                                            )}
                                         </div>
                                         <p className="text-xs sm:text-sm font-medium mb-1" style={{ color: 'var(--color-primary)' }}>
                                             {tx.stall_name || 'Unknown Stall'} • <span style={{ color: 'var(--color-cream-muted)' }}>{tx.tier_name || 'Unknown Tier'}</span>

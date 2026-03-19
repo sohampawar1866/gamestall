@@ -121,7 +121,7 @@ export default function HomePage() {
                 })()}
 
                 <HouseLeaderboard />
-                <StallList />
+                <StallList latestTx={myData?.history?.[0]} />
             </main>
 
             <Footer />

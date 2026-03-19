@@ -1,5 +1,6 @@
 import crypto from 'crypto';
 import { supabase } from '../config/supabase.js';
+import { razorpay } from '../config/razorpay.js';
 import { createRazorpayOrder, verifyRazorpaySignature } from '../services/paymentService.js';
 import { calculateHousePoints } from '../services/housePointsService.js';
 import { calculateRevenueShares } from '../services/revenueService.js';
@@ -333,5 +334,87 @@ export const handleRazorpayWebhook = async (req, res, next) => {
     } catch (error) {
         console.error('Webhook error:', error);
         res.status(500).send('Webhook Error');
+    }
+};
+
+export const syncOrderStatus = async (req, res, next) => {
+    try {
+        const { orderId } = req.params;
+        const student = req.user;
+
+        const { data: order, error } = await supabase
+            .from('orders')
+            .select('*')
+            .eq('id', orderId)
+            .eq('student_ref_id', student.sub)
+            .single();
+
+        if (error || !order) return res.status(404).json({ error: 'Order not found' });
+        if (order.status !== 'created') return res.json({ status: order.status }); // Already resolved
+
+        // Call Razorpay to get absolute truth
+        const payments = await razorpay.orders.fetchPayments(order.razorpay_order_id);
+        const captured = payments?.items && payments.items.find((p) => p.status === 'captured');
+
+        if (captured) {
+            const { organizerSharePaise, stallOwnerSharePaise } = calculateRevenueShares(order.amount_paise);
+            const points = calculateHousePoints(order.amount_paise);
+
+            const { error: paymentError } = await supabase.rpc('verify_payment_transaction', {
+                p_order_id: order.id,
+                p_razorpay_payment_id: captured.id,
+                p_razorpay_signature: 'auto_sync',
+                p_amount_paise: order.amount_paise,
+                p_stall_owner_share_paise: stallOwnerSharePaise,
+                p_organizer_share_paise: organizerSharePaise,
+                p_house: order.house,
+                p_house_points: points
+            });
+            if (paymentError) throw paymentError;
+            return res.json({ status: 'paid' });
+        } else {
+            // Identify if timeout has occurred (15 mins)
+            const ageMins = (new Date() - new Date(order.created_at)) / 60000;
+            if (ageMins > 15) {
+                await supabase.from('orders').update({status: 'failed'}).eq('id', order.id);
+                return res.json({ status: 'failed' });
+            }
+            return res.json({ status: 'created' });
+        }
+    } catch (e) {
+        next(e);
+    }
+};
+
+export const getReceipt = async (req, res, next) => {
+    try {
+        const { id } = req.params;
+        const student = req.user;
+
+        const { data: order, error } = await supabase
+            .from('orders')
+            .select('*, tiers(name, tries), games(name), stalls(name), payments(razorpay_payment_id, house_points_awarded)')
+            .eq('id', id)
+            .eq('student_ref_id', student.sub)
+            .single();
+
+        if (error || !order) return res.status(404).json({ error: 'Order not found' });
+        if (order.status !== 'paid' && order.status !== 'captured') {
+            return res.status(400).json({ error: 'Order is not fully paid yet' });
+        }
+
+        const payment = Array.isArray(order.payments) ? order.payments[0] : order.payments;
+
+        res.json({
+            game_name: order.games?.name || 'Deleted Game',
+            stall_name: order.stalls?.name || 'Deleted Stall',
+            tier_name: order.tiers?.name || 'Deleted Tier',
+            tries: order.tiers?.tries || 0,
+            amount_paid: `₹${order.amount_paise / 100}`,
+            house_points_awarded: payment?.house_points_awarded || calculateHousePoints(order.amount_paise),
+            transaction_id: payment?.razorpay_payment_id || 'N/A'
+        });
+    } catch (e) {
+        next(e);
     }
 };

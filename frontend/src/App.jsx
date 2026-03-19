@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, useNavigate } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useAuth } from './store/useAuth';
@@ -54,6 +54,18 @@ function GlobalAuthListener() {
 const queryClient = new QueryClient();
 
 function App() {
+  const [isHydrating, setIsHydrating] = useState(true);
+
+  useEffect(() => {
+    // Delay route resolution for one tick to allow localStorage sync after deep-link returns
+    const timer = setTimeout(() => setIsHydrating(false), 50);
+    return () => clearTimeout(timer);
+  }, []);
+
+  if (isHydrating) {
+    return <div className="min-h-screen" style={{ background: '#110904' }} />;
+  }
+
   return (
     <GoogleOAuthProvider clientId={import.meta.env.VITE_GOOGLE_CLIENT_ID || 'your_google_client_id_here'}>
       <QueryClientProvider client={queryClient}>

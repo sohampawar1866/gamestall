@@ -44,16 +44,15 @@ export default function Navbar() {
                                 {!isAdmin && (
                                     <button
                                         onClick={() => navigate('/history')}
-                                        className="px-2 py-1 sm:px-4 sm:py-2 rounded-lg text-[11px] sm:text-sm font-medium transition-colors whitespace-nowrap"
+                                        className="px-3 py-1.5 sm:px-5 sm:py-2 rounded-xl text-[11px] sm:text-sm font-extrabold transition-all duration-300 whitespace-nowrap shadow-lg hover:-translate-y-0.5"
                                         style={{
-                                            background: 'rgba(192,88,0,0.15)',
-                                            border: '1px solid rgba(192,88,0,0.4)',
-                                            color: 'var(--color-primary)',
+                                            background: 'linear-gradient(135deg, var(--color-primary-dark), var(--color-primary))',
+                                            color: 'var(--color-cream)',
+                                            boxShadow: '0 4px 15px rgba(234, 88, 12, 0.3)',
+                                            border: 'none'
                                         }}
-                                        onMouseEnter={e => { e.currentTarget.style.color = '#fff'; e.currentTarget.style.background = 'rgba(192,88,0,0.3)'; }}
-                                        onMouseLeave={e => { e.currentTarget.style.color = 'var(--color-primary)'; e.currentTarget.style.background = 'rgba(192,88,0,0.15)'; }}
                                     >
-                                        My History
+                                        📜 My History
                                     </button>
                                 )}
                                 <button
