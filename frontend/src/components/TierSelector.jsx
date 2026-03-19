@@ -19,17 +19,17 @@ export default function TierSelector({ game }) {
                         onMouseEnter={e => e.currentTarget.style.border = '1px solid rgba(192,88,0,0.8)'}
                         onMouseLeave={e => e.currentTarget.style.border = '1px solid rgba(192,88,0,0.3)'}
                     >
-                        {/* Tries badge */}
-                        <div
-                            className="absolute top-2 right-2 sm:top-4 sm:right-4 text-[9px] sm:text-xs font-bold px-2 py-0.5 sm:px-3 sm:py-1 rounded-full shadow-lg"
-                            style={{ background: 'var(--color-primary-dark)', color: 'var(--color-cream)' }}
-                        >
-                            {tier.tries} {tier.tries === 1 ? 'Try' : 'Tries'}
-                        </div>
-
-                        <div>
-                            <h4 className="text-sm sm:text-lg md:text-xl font-bold mb-0.5 sm:mb-1 pr-12" style={{ color: 'var(--color-cream)' }}>{tier.name}</h4>
-                            <p className="text-[10px] sm:text-xs md:text-sm mb-2 sm:mb-4 md:mb-6 min-h-[30px] sm:min-h-[40px]" style={{ color: 'var(--color-cream-muted)' }}>{tier.description}</p>
+                        <div className="flex flex-col mb-2 sm:mb-4">
+                            <div className="flex justify-between items-start gap-1.5 mb-1">
+                                <h4 className="text-sm sm:text-lg md:text-xl font-bold break-words leading-tight" style={{ color: 'var(--color-cream)' }}>{tier.name}</h4>
+                                <div
+                                    className="shrink-0 text-[9px] sm:text-xs font-bold px-2 py-0.5 sm:px-3 sm:py-1 rounded-full shadow-lg mt-0.5"
+                                    style={{ background: 'var(--color-primary-dark)', color: 'var(--color-cream)' }}
+                                >
+                                    {tier.tries} {tier.tries === 1 ? 'Try' : 'Tries'}
+                                </div>
+                            </div>
+                            <p className="text-[10px] sm:text-xs md:text-sm min-h-[30px] sm:min-h-[40px] mt-1" style={{ color: 'var(--color-cream-muted)' }}>{tier.description}</p>
                         </div>
 
                         <div className="flex items-center justify-between">

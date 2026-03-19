@@ -29,7 +29,7 @@ function PolicyPageShell({ title, subtitle, children }) {
             <main className="flex-1 max-w-2xl mx-auto w-full px-4 sm:px-6 py-10 sm:py-14">
                 <h1 className="font-circus text-3xl sm:text-4xl text-gradient mb-2">{title}</h1>
                 <p className="text-xs mb-8" style={{ color: 'var(--color-cream-muted)' }}>
-                    {subtitle} · Last updated: March 2025
+                    {subtitle} · Last updated: March 2026
                 </p>
                 {children}
             </main>
