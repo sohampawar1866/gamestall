@@ -3,7 +3,7 @@ import Footer from '../components/Footer';
 import HouseLeaderboard from '../components/HouseLeaderboard';
 import StallList from '../components/StallList';
 import { useAuth } from '../store/useAuth';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import api from '../utils/api';
 import { useEffect } from 'react';
 
@@ -38,6 +38,34 @@ export default function HomePage() {
         },
         enabled: !!student && !isAdmin,
     });
+
+    const queryClient = useQueryClient();
+
+    // Silently auto-resolve any Pending transactions on Homepage
+    useEffect(() => {
+        if (!myData?.history) return;
+
+        const syncPendingOrders = async () => {
+            const pendingOrders = myData.history.filter(tx => tx.status === 'created');
+            if (pendingOrders.length === 0) return;
+
+            const results = await Promise.allSettled(
+                pendingOrders.map(async (tx) => {
+                    const { data } = await api.post(`/payments/sync-status/${tx.id}`);
+                    return data.status;
+                })
+            );
+
+            // If any transaction changed state, trigger a unified query refresh
+            if (results.some(r => r.status === 'fulfilled' && r.value !== 'created')) {
+                queryClient.invalidateQueries({ queryKey: ['my-points'] });
+                queryClient.invalidateQueries({ queryKey: ['my-history'] });
+            }
+        };
+
+        syncPendingOrders();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [myData?.history]);
 
     const getHouseInfo = (idx) => {
         const config = houseConfig?.find(h => h.house_index === idx);
@@ -121,7 +149,7 @@ export default function HomePage() {
                 })()}
 
                 <HouseLeaderboard />
-                <StallList latestTx={myData?.history?.[0]} />
+                <StallList latestTx={myData?.history?.find(tx => tx.status === 'paid' || tx.status === 'captured')} />
             </main>
 
             <Footer />

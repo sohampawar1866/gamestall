@@ -46,41 +46,53 @@ export default function StallList({ latestTx }) {
         }
     };
 
+    const STATUS_LABELS = {
+        paid: 'Success',
+        captured: 'Success',
+        created: 'Pending',
+        failed: 'Failed'
+    };
+
     return (
         <div className="mb-10">
             {/* Circus-style section heading */}
-            <div className="flex items-center justify-between mb-4 sm:mb-6">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-4 sm:mb-6 gap-2 sm:gap-4">
                 <h2 className="font-circus text-xl sm:text-3xl text-gradient">🎪 Active Game Stalls</h2>
                 {latestTx && (
-                    <button onClick={() => navigate('/history')} className="text-xs sm:text-sm font-bold transition-colors" style={{ color: 'var(--color-primary)' }} onMouseEnter={e => e.currentTarget.style.color = '#fff'} onMouseLeave={e => e.currentTarget.style.color = 'var(--color-primary)'}>
+                    <button onClick={() => navigate('/history')} className="text-xs sm:text-sm font-bold transition-colors w-max" style={{ color: 'var(--color-primary)' }} onMouseEnter={e => e.currentTarget.style.color = '#fff'} onMouseLeave={e => e.currentTarget.style.color = 'var(--color-primary)'}>
                         View Full History ➔
                     </button>
                 )}
             </div>
 
             {/* Latest Ticket Widget */}
-            {latestTx && (
-                <div className="mb-8">
-                    <p className="text-[10px] sm:text-xs uppercase tracking-widest mb-2" style={{ color: 'var(--color-cream-muted)' }}>Your Latest Ticket</p>
-                    <div 
-                        onClick={() => (latestTx.status === 'paid' || latestTx.status === 'captured') && handleOpenReceipt(latestTx)}
-                        className={`glass-panel p-4 sm:p-5 rounded-xl flex justify-between items-center transition-all ${latestTx.status === 'paid' || latestTx.status === 'captured' ? 'cursor-pointer hover:-translate-y-1' : ''}`}
-                        style={{ border: '2px dashed rgba(192,88,0,0.4)', background: 'rgba(192,88,0,0.05)' }}
-                    >
-                        <div>
-                            <h3 className="font-bold text-sm sm:text-base md:text-lg mb-0.5" style={{ color: 'var(--color-cream)' }}>{latestTx.game_name || 'Deleted Game'}</h3>
-                            <p className="text-xs font-medium" style={{ color: 'var(--color-primary)' }}>{latestTx.stall_name || 'Unknown Stall'} • <span style={{ color: 'var(--color-cream-muted)' }}>{latestTx.tier_name}</span></p>
-                            <p className="text-[10px] font-mono mt-1.5" style={{ color: 'rgba(253,251,212,0.4)' }}>{new Date(latestTx.created_at).toLocaleString()}</p>
-                        </div>
-                        <div className="text-right flex flex-col items-end">
-                            <div className="text-xl sm:text-2xl font-black" style={{ color: 'var(--color-cream)' }}>₹{(latestTx.amount_paise / 100).toFixed(2)}</div>
-                            <div className="text-[10px] sm:text-xs mt-1.5 font-bold px-2.5 py-1 rounded-full" style={{ background: (latestTx.status === 'paid' || latestTx.status === 'captured') ? 'rgba(74,222,128,0.15)' : 'rgba(250,204,21,0.15)', color: (latestTx.status === 'paid' || latestTx.status === 'captured') ? '#4ade80' : '#facc15' }}>
-                                {openingReceiptId === latestTx.id ? 'Loading...' : (latestTx.status === 'paid' || latestTx.status === 'captured') ? '📄 View Receipt' : latestTx.status}
+            {latestTx && (() => {
+                const displayStatus = STATUS_LABELS[latestTx.status?.toLowerCase()] || latestTx.status;
+                const isPaid = latestTx.status === 'paid' || latestTx.status === 'captured';
+
+                return (
+                    <div className="mb-8">
+                        <p className="text-[10px] sm:text-xs uppercase tracking-widest mb-2" style={{ color: 'var(--color-cream-muted)' }}>Your Latest Ticket</p>
+                        <div 
+                            onClick={() => isPaid && handleOpenReceipt(latestTx)}
+                            className={`glass-panel p-4 sm:p-5 rounded-xl flex justify-between items-center transition-all ${isPaid ? 'cursor-pointer hover:-translate-y-1' : ''}`}
+                            style={{ border: '2px dashed rgba(192,88,0,0.4)', background: 'rgba(192,88,0,0.05)' }}
+                        >
+                            <div className="flex-1 pr-2">
+                                <h3 className="font-bold text-sm sm:text-base md:text-lg mb-0.5 line-clamp-1" style={{ color: 'var(--color-cream)' }}>{latestTx.game_name || 'Deleted Game'}</h3>
+                                <p className="text-xs font-medium line-clamp-1" style={{ color: 'var(--color-primary)' }}>{latestTx.stall_name || 'Unknown Stall'} • <span style={{ color: 'var(--color-cream-muted)' }}>{latestTx.tier_name}</span></p>
+                                <p className="text-[10px] font-mono mt-1.5" style={{ color: 'rgba(253,251,212,0.4)' }}>{new Date(latestTx.created_at).toLocaleString()}</p>
+                            </div>
+                            <div className="text-right flex flex-col items-end shrink-0">
+                                <div className="text-xl sm:text-2xl font-black" style={{ color: 'var(--color-cream)' }}>₹{(latestTx.amount_paise / 100).toFixed(2)}</div>
+                                <div className="text-[10px] sm:text-xs mt-1.5 font-bold px-2.5 py-1 rounded-full whitespace-nowrap" style={{ background: isPaid ? 'rgba(74,222,128,0.15)' : 'rgba(250,204,21,0.15)', color: isPaid ? '#4ade80' : '#facc15' }}>
+                                    {openingReceiptId === latestTx.id ? 'Loading...' : isPaid ? '📄 View Receipt' : displayStatus}
+                                </div>
                             </div>
                         </div>
                     </div>
-                </div>
-            )}
+                );
+            })()}
 
             {stalls?.length === 0 ? (
                 <div className="text-center py-10 glass-panel rounded-2xl" style={{ color: 'var(--color-cream-muted)' }}>

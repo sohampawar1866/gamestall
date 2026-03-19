@@ -30,7 +30,7 @@ export default function Navbar() {
                     {/* User info + logout - Poppins (inherited) */}
                     {student && (
                         <div className="flex items-center gap-4">
-                            <div className="text-sm text-right hidden sm:block">
+                            <div className="text-sm text-right hidden md:block">
                                 <p className="font-semibold" style={{ color: 'var(--color-cream)' }}>
                                     {student.name || student.email}
                                 </p>
@@ -40,11 +40,11 @@ export default function Navbar() {
                                     </p>
                                 )}
                             </div>
-                            <div className="flex items-center gap-1 sm:gap-2">
+                            <div className="flex items-center gap-1.5 sm:gap-2">
                                 {!isAdmin && (
                                     <button
                                         onClick={() => navigate('/history')}
-                                        className="px-3 py-1.5 sm:px-5 sm:py-2 rounded-xl text-[11px] sm:text-sm font-extrabold transition-all duration-300 whitespace-nowrap shadow-lg hover:-translate-y-0.5"
+                                        className="px-2 py-1.5 sm:px-5 sm:py-2 rounded-lg sm:rounded-xl text-[10px] sm:text-sm font-extrabold transition-all duration-300 whitespace-nowrap shadow-lg hover:-translate-y-0.5"
                                         style={{
                                             background: 'linear-gradient(135deg, var(--color-primary-dark), var(--color-primary))',
                                             color: 'var(--color-cream)',
@@ -52,12 +52,12 @@ export default function Navbar() {
                                             border: 'none'
                                         }}
                                     >
-                                        📜 My History
+                                        <span className="hidden sm:inline">📜 </span>My History
                                     </button>
                                 )}
                                 <button
                                     onClick={handleLogout}
-                                    className="px-2 py-1 sm:px-4 sm:py-2 rounded-lg text-[11px] sm:text-sm font-medium transition-colors whitespace-nowrap"
+                                    className="px-2 py-1.5 sm:px-4 sm:py-2 rounded-lg text-[10px] sm:text-sm font-medium transition-colors whitespace-nowrap"
                                     style={{
                                         background: 'rgba(28,15,5,0.6)',
                                         border: '1px solid rgba(192,88,0,0.4)',
