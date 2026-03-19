@@ -59,7 +59,10 @@ export default function StallList({ latestTx }) {
             <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-4 sm:mb-6 gap-2 sm:gap-4">
                 <h2 className="font-circus text-xl sm:text-3xl text-gradient">🎪 Active Game Stalls</h2>
                 {latestTx && (
-                    <button onClick={() => navigate('/history')} className="text-xs sm:text-sm font-bold transition-colors w-max" style={{ color: 'var(--color-primary)' }} onMouseEnter={e => e.currentTarget.style.color = '#fff'} onMouseLeave={e => e.currentTarget.style.color = 'var(--color-primary)'}>
+                    <button onClick={() => navigate('/history')} className="text-xs sm:text-sm font-bold px-3 py-1.5 sm:px-4 sm:py-2 rounded-lg transition-all shadow-md hover:-translate-y-0.5 w-max"
+                        style={{ background: 'rgba(192,88,0,0.15)', color: 'var(--color-primary)', border: '1px solid rgba(192,88,0,0.3)' }}
+                        onMouseEnter={e => { e.currentTarget.style.background = 'rgba(192,88,0,0.25)'; e.currentTarget.style.color = '#fff'; }}
+                        onMouseLeave={e => { e.currentTarget.style.background = 'rgba(192,88,0,0.15)'; e.currentTarget.style.color = 'var(--color-primary)'; }}>
                         View Full History ➔
                     </button>
                 )}

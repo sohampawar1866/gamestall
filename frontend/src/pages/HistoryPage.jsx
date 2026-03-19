@@ -77,7 +77,10 @@ export default function HistoryPage() {
                         <h1 className="font-circus text-xl sm:text-2xl md:text-4xl text-gradient">Transaction History</h1>
                         <p className="text-xs sm:text-sm mt-0.5" style={{ color: 'var(--color-cream-muted)' }}>View your past game stall payments.</p>
                     </div>
-                    <Link to="/" className="text-sm font-medium transition-colors self-start sm:self-auto" style={{ color: 'var(--color-primary)' }} onMouseEnter={e => e.currentTarget.style.color = '#fff'} onMouseLeave={e => e.currentTarget.style.color = 'var(--color-primary)'}>
+                    <Link to="/" className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 sm:px-4 sm:py-2 rounded-lg text-xs sm:text-sm font-bold transition-all shadow-md hover:-translate-y-0.5 self-start sm:self-auto"
+                        style={{ background: 'rgba(192,88,0,0.15)', color: 'var(--color-primary)', border: '1px solid rgba(192,88,0,0.3)' }}
+                        onMouseEnter={e => { e.currentTarget.style.background = 'rgba(192,88,0,0.25)'; e.currentTarget.style.color = '#fff'; }}
+                        onMouseLeave={e => { e.currentTarget.style.background = 'rgba(192,88,0,0.15)'; e.currentTarget.style.color = 'var(--color-primary)'; }}>
                         ← Back to Home
                     </Link>
                 </div>

@@ -37,7 +37,7 @@ export default function Footer() {
 
                 {/* Bottom caption — one line, very subtle */}
                 <p className="text-[9px] sm:text-[10px] text-center" style={{ color: 'rgba(201,197,160,0.35)' }}>
-                    © {new Date().getFullYear()} Abhivyakti Cultural Fest · games.abhivyaktifest.in · Payments via Razorpay
+                    © {new Date().getFullYear()} Abhivyakti Cultural Fest · game.abhivyaktifest.in · Payments via Razorpay
                 </p>
                 <p className="text-[9px] sm:text-[10px] text-center mt-1" style={{ color: 'rgba(201,197,160,0.35)' }}>
                     Developed by{' '}

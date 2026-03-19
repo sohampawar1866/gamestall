@@ -46,7 +46,7 @@ export default function ContactPage() {
                         },
                         {
                             title: 'Operated by',
-                            value: 'Abhivyakti Cultural Fest, India',
+                            value: 'Abhivyakti Team 2026, IIITN',
                             href: null,
                         },
                     ].map(({ title, value, href }) => (

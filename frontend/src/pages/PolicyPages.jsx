@@ -41,9 +41,9 @@ function PolicyPageShell({ title, subtitle, children }) {
 export function PrivacyPolicyPage() {
     useEffect(() => { document.title = 'Privacy Policy | Abhivyakti Games'; }, []);
     return (
-        <PolicyPageShell title="Privacy Policy" subtitle="games.abhivyaktifest.in">
+        <PolicyPageShell title="Privacy Policy" subtitle="game.abhivyaktifest.in">
             <PolicySection title="1. Who We Are">
-                <p>This website (<strong style={{ color: 'var(--color-cream)' }}>games.abhivyaktifest.in</strong>) is operated by Abhivyakti Cultural Fest for the purpose of facilitating game stall payments during the event. We are committed to protecting your personal information.</p>
+                <p>This website (<strong style={{ color: 'var(--color-cream)' }}>game.abhivyaktifest.in</strong>) is operated by Abhivyakti Team 2026, IIITN for the purpose of facilitating game stall payments during the event. We are committed to protecting your personal information.</p>
             </PolicySection>
             <PolicySection title="2. Information We Collect">
                 <p>We collect the following information when you log in and make a payment:</p>
@@ -78,9 +78,9 @@ export function PrivacyPolicyPage() {
 export function TermsPage() {
     useEffect(() => { document.title = 'Terms & Conditions | Abhivyakti Games'; }, []);
     return (
-        <PolicyPageShell title="Terms & Conditions" subtitle="games.abhivyaktifest.in">
+        <PolicyPageShell title="Terms & Conditions" subtitle="game.abhivyaktifest.in">
             <PolicySection title="1. Acceptance of Terms">
-                <p>By accessing and using games.abhivyaktifest.in, you accept and agree to be bound by these Terms and Conditions. If you do not agree, please discontinue use of this website.</p>
+                <p>By accessing and using game.abhivyaktifest.in, you accept and agree to be bound by these Terms and Conditions. If you do not agree, please discontinue use of this website.</p>
             </PolicySection>
             <PolicySection title="2. Service Description">
                 <p>This platform provides a payment gateway for students and participants to purchase game stall "tries" during Abhivyakti Cultural Fest. Participation earns points that contribute to house standings on the leaderboard.</p>
@@ -114,14 +114,14 @@ export function TermsPage() {
 export function RefundPolicyPage() {
     useEffect(() => { document.title = 'Refund Policy | Abhivyakti Games'; }, []);
     return (
-        <PolicyPageShell title="Refund & Cancellation Policy" subtitle="games.abhivyaktifest.in">
+        <PolicyPageShell title="Refund & Cancellation Policy" subtitle="game.abhivyaktifest.in">
             <div className="mb-6 p-4 rounded-xl" style={{ background: 'rgba(239,68,68,0.08)', border: '1px solid rgba(239,68,68,0.3)' }}>
                 <p className="text-sm font-semibold" style={{ color: '#f87171' }}>
                     ⚠️ All sales on this platform are strictly non-refundable. Please read carefully before making a payment.
                 </p>
             </div>
             <PolicySection title="1. No Refund Policy">
-                <p>All purchases made on <strong style={{ color: 'var(--color-cream)' }}>games.abhivyaktifest.in</strong> are <strong style={{ color: 'var(--color-cream)' }}>final and non-refundable</strong>. Once a payment is successfully processed, no refund, exchange, or cancellation will be issued under any circumstances.</p>
+                <p>All purchases made on <strong style={{ color: 'var(--color-cream)' }}>game.abhivyaktifest.in</strong> are <strong style={{ color: 'var(--color-cream)' }}>final and non-refundable</strong>. Once a payment is successfully processed, no refund, exchange, or cancellation will be issued under any circumstances.</p>
             </PolicySection>
             <PolicySection title="2. Nature of the Product">
                 <p>Payments made on this platform are for purchasing "tries" at physical game stalls during Abhivyakti Fest. Since these are event-based, time-bound experiences, they cannot be returned or exchanged once a transaction is confirmed.</p>

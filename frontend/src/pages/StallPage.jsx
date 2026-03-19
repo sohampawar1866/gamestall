@@ -64,9 +64,9 @@ export default function StallPage() {
 
                 <div className="absolute bottom-0 left-0 w-full p-4 sm:p-6 md:p-12">
                     <div className="max-w-7xl mx-auto">
-                        <Link to="/" className="mb-2 md:mb-4 inline-block text-xs sm:text-sm font-medium transition-colors"
-                            style={{ color: 'var(--color-cream-muted)' }}>
-                            ← Back to Stalls
+                        <Link to="/" className="mb-4 inline-flex items-center gap-1.5 px-3 py-1.5 sm:px-4 sm:py-2 rounded-lg text-xs sm:text-sm font-bold transition-all shadow-md hover:-translate-y-0.5"
+                            style={{ background: 'rgba(255,255,255,0.1)', color: 'var(--color-cream)', backdropFilter: 'blur(8px)', border: '1px solid rgba(255,255,255,0.2)' }}>
+                            ← Back to Home
                         </Link>
                         {/* Stall name - circus font */}
                         <h1 className="font-circus text-xl sm:text-3xl md:text-6xl mb-1 md:mb-2 text-gradient">
