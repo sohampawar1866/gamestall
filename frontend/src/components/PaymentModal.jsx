@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from '../utils/api';
 import { useAuth } from '../store/useAuth';
@@ -9,6 +9,50 @@ export default function PaymentModal({ tier, game, onClose }) {
     const navigate = useNavigate();
     const { student } = useAuth();
     const [idempotencyKey] = useState(() => crypto.randomUUID());
+    const [isPolling, setIsPolling] = useState(false);
+    const pollCountRef = useRef(0);
+    const pollingTimerRef = useRef(null);
+    const currentOrderIdRef = useRef(null);
+
+    const startPolling = (orderId) => {
+        if (!orderId) return;
+        setIsPolling(true);
+        setLoading(true);
+        setError('');
+        pollCountRef.current = 0;
+        
+        const poll = async () => {
+            if (pollCountRef.current >= 5) {
+                // Stop after 15 seconds
+                clearInterval(pollingTimerRef.current);
+                setIsPolling(false);
+                setLoading(false);
+                setError('Payment not confirmed yet. It may take a few minutes if money was deducted. Show this screen to the stall owner.');
+                return;
+            }
+            
+            try {
+                pollCountRef.current += 1;
+                const { data } = await api.get(`/payments/status/${orderId}`);
+                if (data.status === 'paid' && data.receipt) {
+                    clearInterval(pollingTimerRef.current);
+                    setIsPolling(false);
+                    navigate('/receipt', { state: { receipt: data.receipt } });
+                }
+            } catch (err) {
+                // Ignore single poll errors, let it retry
+            }
+        };
+
+        pollingTimerRef.current = setInterval(poll, 3000);
+        poll();
+    };
+
+    useEffect(() => {
+        return () => {
+            if (pollingTimerRef.current) clearInterval(pollingTimerRef.current);
+        };
+    }, []);
 
     useEffect(() => {
         const loadScript = () => {
@@ -31,6 +75,7 @@ export default function PaymentModal({ tier, game, onClose }) {
                 tier_id: tier.id,
                 idempotency_key: idempotencyKey
             });
+            currentOrderIdRef.current = orderData.razorpay_order_id;
 
             const options = {
                 key: import.meta.env.VITE_RAZORPAY_KEY_ID,
@@ -51,8 +96,8 @@ export default function PaymentModal({ tier, game, onClose }) {
                             navigate('/receipt', { state: { receipt: verifyData.receipt } });
                         }
                     } catch (err) {
-                        setError(err.response?.data?.error || 'Payment verification failed');
-                        setLoading(false);
+                        // Fallback to polling instead of immediately failing
+                        startPolling(currentOrderIdRef.current);
                     }
                 },
                 prefill: { name: student?.name || '', email: student?.email || '' },
@@ -85,8 +130,13 @@ export default function PaymentModal({ tier, game, onClose }) {
 
             const rzp1 = new window.Razorpay(options);
             rzp1.on('payment.failed', function (response) {
-                setError(response.error.description);
-                setLoading(false);
+                if (response.error.reason === 'payment_cancelled') {
+                    setError('Payment window was closed by the user. Transaction cancelled.');
+                    setLoading(false);
+                } else {
+                    // Start polling instead of immediately failing
+                    startPolling(currentOrderIdRef.current);
+                }
             });
             rzp1.open();
         } catch (err) {
@@ -145,11 +195,19 @@ export default function PaymentModal({ tier, game, onClose }) {
 
                 <button
                     onClick={handlePayment}
-                    disabled={loading}
+                    disabled={loading || isPolling}
                     className="w-full font-bold py-4 px-4 rounded-xl shadow-lg transform transition-all active:scale-95 disabled:opacity-70 disabled:cursor-wait flex items-center justify-center gap-2"
                     style={{ background: 'linear-gradient(135deg, #713600, #C05800)', color: 'var(--color-cream)' }}
                 >
-                    {loading ? (
+                    {isPolling ? (
+                        <>
+                            <svg className="animate-spin h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                            </svg>
+                            Verifying Payment Status...
+                        </>
+                    ) : loading ? (
                         <>
                             <svg className="animate-spin h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                                 <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>

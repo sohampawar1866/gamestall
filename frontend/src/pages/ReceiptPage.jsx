@@ -5,6 +5,7 @@ import Navbar from '../components/Navbar';
 export default function ReceiptPage() {
     const location = useLocation();
     const receipt = location.state?.receipt;
+    const shortId = receipt?.transaction_id ? receipt.transaction_id.slice(-6).toUpperCase() : 'N/A';
 
     useEffect(() => {
         document.title = 'Abhivyakti: Payment Receipt';
@@ -36,6 +37,12 @@ export default function ReceiptPage() {
                         <h3 className="text-xs font-bold uppercase tracking-wider mb-3 sm:mb-6 pb-2" style={{ color: 'var(--color-cream-muted)', borderBottom: '1px solid rgba(192,88,0,0.3)' }}>
                             Transaction Details
                         </h3>
+
+                        {/* Large Short ID for quick cross-referencing */}
+                        <div className="text-center mb-6 px-4 py-3 rounded-xl border border-dashed" style={{ borderColor: 'rgba(56,189,248,0.4)', background: 'rgba(56,189,248,0.05)' }}>
+                            <div className="text-[10px] uppercase tracking-widest mb-1" style={{ color: '#38bdf8' }}>Ticket Code</div>
+                            <div className="font-mono text-3xl sm:text-4xl tracking-widest font-black" style={{ color: 'var(--color-cream)' }}>{shortId}</div>
+                        </div>
 
                         <div className="space-y-2.5 sm:space-y-4 text-xs sm:text-sm">
                             <div className="flex justify-between items-center gap-4">

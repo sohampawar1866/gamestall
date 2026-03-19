@@ -38,6 +38,7 @@ const InputField = ({ label, type = 'text', value, onChange, placeholder, requir
 export default function AdminDashboard() {
     const navigate = useNavigate();
     const [activeTab, setActiveTab] = useState('transactions');
+    const [txPage, setTxPage] = useState(1);
     const queryClient = useQueryClient();
     const [verifyingId, setVerifyingId] = useState(null);
     const { student: adminUser } = useAuth();
@@ -67,12 +68,13 @@ export default function AdminDashboard() {
     };
 
     const { data: transactions, isLoading: loadingTx } = useQuery({
-        queryKey: ['admin-transactions'],
+        queryKey: ['admin-transactions', txPage],
         queryFn: async () => {
-            const { data } = await api.get('/admin/transactions');
+            const { data } = await api.get(`/admin/transactions?page=${txPage}&limit=50`);
             return data;
         },
         enabled: activeTab === 'transactions',
+        refetchInterval: 5000, // Poll every 5 seconds for live updates
     });
 
     const { data: revenue, isLoading: loadingRev } = useQuery({
@@ -82,6 +84,7 @@ export default function AdminDashboard() {
             return data;
         },
         enabled: activeTab === 'revenue',
+        refetchInterval: 7000, // Poll every 7 seconds for live revenue updates
     });
 
     const { data: stallsList, isLoading: loadingStalls } = useQuery({
@@ -374,6 +377,10 @@ export default function AdminDashboard() {
                                     {transactions?.data?.map((tx) => {
                                         const statusStyle = STATUS_COLORS[tx.status] || STATUS_COLORS.default;
                                         const isSuccess = tx.status === 'paid' || tx.status === 'captured';
+                                        const shortId = isSuccess && tx.payments?.[0]?.razorpay_payment_id 
+                                            ? tx.payments[0].razorpay_payment_id.slice(-6).toUpperCase() 
+                                            : null;
+                                        const displayId = shortId || tx.id?.substring(0, 8).toUpperCase();
                                         return (
                                             <div key={tx.id} className="p-4 space-y-3" style={{
                                                 borderBottom: '1px solid rgba(192,88,0,0.15)',
@@ -388,6 +395,9 @@ export default function AdminDashboard() {
                                                         </div>
                                                         <div className="text-xs mt-0.5" style={{ color: 'var(--color-primary)' }}>
                                                             {tx.profiles?.student_id || tx.student_id_str}
+                                                        </div>
+                                                        <div className="text-[10px] font-mono mt-1 tracking-wider" style={{ color: isSuccess ? '#4ade80' : 'var(--color-primary)' }}>
+                                                            {shortId ? `CODE-${shortId}` : `ID-${displayId}`}
                                                         </div>
                                                     </div>
                                                     <span className="px-2.5 py-1 rounded-full text-xs font-bold whitespace-nowrap flex-shrink-0"
@@ -442,6 +452,10 @@ export default function AdminDashboard() {
                                             {transactions?.data?.map((tx, idx) => {
                                                 const statusStyle = STATUS_COLORS[tx.status] || STATUS_COLORS.default;
                                                 const isSuccess = tx.status === 'paid' || tx.status === 'captured';
+                                                const shortId = isSuccess && tx.payments?.[0]?.razorpay_payment_id 
+                                                    ? tx.payments[0].razorpay_payment_id.slice(-6).toUpperCase() 
+                                                    : null;
+                                                const displayId = shortId || tx.id?.substring(0, 8).toUpperCase();
                                                 return (
                                                     <tr
                                                         key={tx.id}
@@ -454,7 +468,9 @@ export default function AdminDashboard() {
                                                     >
                                                         <td className="p-2 sm:p-4 font-mono text-xs whitespace-nowrap" style={{ color: 'var(--color-cream-muted)' }}>
                                                             <div className="flex flex-col items-start gap-2">
-                                                                <span>{tx.id?.substring(0, 8)}…</span>
+                                                                <span className="tracking-wider" style={{ color: shortId ? '#4ade80' : 'inherit', fontWeight: shortId ? 'bold' : 'normal', borderBottom: shortId ? '1px dashed #4ade80' : 'none' }}>
+                                                                    {shortId ? `CODE-${shortId}` : `ID-${displayId}`}
+                                                                </span>
                                                                 {(tx.status === 'created' || tx.status === 'failed') && (
                                                                     <button
                                                                         onClick={() => forceVerifyOrder(tx.id)}
@@ -502,10 +518,33 @@ export default function AdminDashboard() {
                                     </table>
                                 </div>
 
-                                {/* Pagination info */}
+                                {/* Pagination Controls */}
                                 {transactions?.count > 0 && (
-                                    <div className="px-4 py-3 text-xs border-t" style={{ borderColor: 'rgba(192,88,0,0.2)', color: 'var(--color-cream-muted)' }}>
-                                        Showing {transactions.data?.length} of {transactions.count} transactions
+                                    <div className="flex items-center justify-between px-4 py-3 border-t" style={{ borderColor: 'rgba(192,88,0,0.2)' }}>
+                                        <div className="text-xs" style={{ color: 'var(--color-cream-muted)' }}>
+                                            Showing page {transactions.page} • {transactions.data?.length} of {transactions.count} transactions
+                                        </div>
+                                        <div className="flex gap-2">
+                                            <button
+                                                onClick={() => setTxPage(old => Math.max(old - 1, 1))}
+                                                disabled={txPage === 1}
+                                                className="px-3 py-1.5 rounded-lg text-xs font-bold disabled:opacity-40 transition-all hover:bg-opacity-80 active:scale-95"
+                                                style={{ background: 'rgba(192,88,0,0.15)', color: 'var(--color-primary)' }}
+                                            >
+                                                Previous
+                                            </button>
+                                            <button
+                                                onClick={() => {
+                                                    const hasMore = txPage * (transactions?.limit || 50) < transactions.count;
+                                                    if (hasMore) setTxPage(old => old + 1);
+                                                }}
+                                                disabled={txPage * (transactions?.limit || 50) >= (transactions?.count || 0)}
+                                                className="px-3 py-1.5 rounded-lg text-xs font-bold disabled:opacity-40 transition-all hover:bg-opacity-80 active:scale-95"
+                                                style={{ background: 'rgba(192,88,0,0.15)', color: 'var(--color-primary)' }}
+                                            >
+                                                Next
+                                            </button>
+                                        </div>
                                     </div>
                                 )}
                             </div>

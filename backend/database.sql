@@ -8,7 +8,6 @@ CREATE TABLE students (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   name TEXT NOT NULL,
   email TEXT UNIQUE NOT NULL,
-  password_hash TEXT NOT NULL,
   student_id TEXT UNIQUE NOT NULL, -- GAMEID (e.g. GAMEID-K9F2A1)
   id_type TEXT NOT NULL DEFAULT 'GAMEID' CHECK (id_type IN ('GAMEID')),
   house INTEGER NOT NULL CHECK (house >= 0 AND house <= 3),
@@ -114,15 +113,15 @@ INSERT INTO house_points (house, total_points) VALUES (0,0),(1,0),(2,0),(3,0);
 CREATE TABLE house_config (
   house_index   INTEGER PRIMARY KEY CHECK (house_index >= 0 AND house_index <= 3),
   name          TEXT NOT NULL,
-  emoji         TEXT,
+  color         TEXT,
   updated_at    TIMESTAMPTZ DEFAULT now()
 );
 -- Seed initial rows
-INSERT INTO house_config (house_index, name, emoji) VALUES 
-  (0, 'Phoenix', '🔥'),
-  (1, 'Pegasus', '🦅'),
-  (2, 'Griffin', '🦁'),
-  (3, 'Dragon', '🐉');
+INSERT INTO house_config (house_index, name, color) VALUES 
+  (0, 'Ringmasters', '#93c5fd'),
+  (1, 'Jesters', '#fca5a5'),
+  (2, 'Magicians', '#86efac'),
+  (3, 'Acrobats', '#fde047');
 
 -- ============================================================
 -- ADMINS (separate from student auth)

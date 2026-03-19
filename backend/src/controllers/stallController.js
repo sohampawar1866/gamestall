@@ -8,9 +8,9 @@ export const getStalls = async (req, res, next) => {
             .select(`
         id, name, description,
         games (
-          id, name, description,
+          id, name, description, is_active,
           tiers (
-            id, name, tries, price_paise, description
+            id, name, tries, price_paise, description, is_active
           )
         )
       `)
@@ -26,11 +26,11 @@ export const getStalls = async (req, res, next) => {
         const cleanedStalls = stalls.map(stall => ({
             ...stall,
             games: stall.games
-                .filter(g => g !== null)
+                .filter(g => g !== null && g.is_active === true)
                 .map(game => ({
                     ...game,
                     // Also filter inactive tiers within each game
-                    tiers: (game.tiers || []).filter(t => t !== null && t.is_active !== false)
+                    tiers: (game.tiers || []).filter(t => t !== null && t.is_active === true)
                 }))
                 .filter(game => game.tiers.length > 0) // Hide games with no active tiers
         }));
@@ -50,9 +50,9 @@ export const getStallById = async (req, res, next) => {
             .select(`
         id, name, description,
         games (
-          id, name, description,
+          id, name, description, is_active,
           tiers (
-            id, name, tries, price_paise, description
+            id, name, tries, price_paise, description, is_active
           )
         )
       `)
@@ -65,10 +65,10 @@ export const getStallById = async (req, res, next) => {
         }
 
         stall.games = stall.games
-            .filter(g => g !== null)
+            .filter(g => g !== null && g.is_active === true)
             .map(game => ({
                 ...game,
-                tiers: (game.tiers || []).filter(t => t !== null && t.is_active !== false)
+                tiers: (game.tiers || []).filter(t => t !== null && t.is_active === true)
             }))
             .filter(game => game.tiers.length > 0);
 

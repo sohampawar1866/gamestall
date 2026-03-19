@@ -14,27 +14,27 @@ export const createOrder = async (req, res, next) => {
             return res.status(400).json({ error: 'tier_id and idempotency_key are required' });
         }
 
-        // 1. Look up tier
+        // 1. Look up tier, game, and stall to ensure entire hierarchy is active
         const { data: tier, error: tierError } = await supabase
             .from('tiers')
-            .select('price_paise, game_id, is_active')
+            .select(`
+                price_paise, game_id, is_active,
+                games ( stall_id, is_active, stalls ( is_active ) )
+            `)
             .eq('id', tier_id)
             .single();
 
         if (tierError || !tier || !tier.is_active) {
             return res.status(400).json({ error: 'Invalid or inactive tier' });
         }
-
-        // Lookup game to get stall_id
-        const { data: game, error: gameError } = await supabase
-            .from('games')
-            .select('stall_id')
-            .eq('id', tier.game_id)
-            .single();
-
-        if (gameError || !game) {
-            return res.status(400).json({ error: 'Invalid game' });
+        if (!tier.games || !tier.games.is_active) {
+            return res.status(400).json({ error: 'Game is currently inactive' });
         }
+        if (!tier.games.stalls || !tier.games.stalls.is_active) {
+            return res.status(400).json({ error: 'Stall is currently inactive' });
+        }
+        
+        const game = { stall_id: tier.games.stall_id };
 
         // 2. Check idempotency key in orders
         const { data: existingOrder, error: existingError } = await supabase
@@ -221,6 +221,49 @@ export const getMyHistory = async (req, res, next) => {
             total_points_contributed,
             history: formatted
         });
+    } catch (error) {
+        next(error);
+    }
+};
+
+export const checkOrderStatus = async (req, res, next) => {
+    try {
+        const { orderId } = req.params;
+        const student = req.user;
+
+        const { data: order, error: orderError } = await supabase
+            .from('orders')
+            .select('*, tiers(name, tries), games(name), stalls(name)')
+            .eq('razorpay_order_id', orderId)
+            .eq('student_ref_id', student.sub)
+            .single();
+
+        if (orderError || !order) {
+            return res.status(404).json({ error: 'Order not found' });
+        }
+
+        if (order.status === 'paid') {
+            const { data: payment } = await supabase
+                .from('payments')
+                .select('*')
+                .eq('order_id', order.id)
+                .single();
+
+            return res.json({
+                status: 'paid',
+                receipt: {
+                    game_name: order.games?.name || 'Deleted Game',
+                    stall_name: order.stalls?.name || 'Deleted Stall',
+                    tier_name: order.tiers?.name || 'Deleted Tier',
+                    tries: order.tiers?.tries || 0,
+                    amount_paid: `₹${order.amount_paise / 100}`,
+                    house_points_awarded: payment?.house_points_awarded || 0,
+                    transaction_id: payment?.razorpay_payment_id || 'N/A'
+                }
+            });
+        }
+        
+        return res.json({ status: order.status });
     } catch (error) {
         next(error);
     }

@@ -214,7 +214,8 @@ export const getTransactions = async (req, res, next) => {
             .select(`
         id, amount_paise, status, created_at, student_id_str, razorpay_order_id,
         stalls(name), games(name), tiers(name),
-        profiles:students!student_ref_id(name, student_id)
+        profiles:students!student_ref_id(name, student_id),
+        payments(razorpay_payment_id)
       `, { count: 'exact' })
             .order('created_at', { ascending: false })
             .range(start, start + limit - 1);
