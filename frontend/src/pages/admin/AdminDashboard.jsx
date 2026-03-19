@@ -396,9 +396,18 @@ export default function AdminDashboard() {
                                                         <div className="text-xs mt-0.5" style={{ color: 'var(--color-primary)' }}>
                                                             {tx.profiles?.student_id || tx.student_id_str}
                                                         </div>
-                                                        <div className="text-[10px] font-mono mt-1 tracking-wider" style={{ color: isSuccess ? '#4ade80' : 'var(--color-primary)' }}>
-                                                            {shortId ? `CODE-${shortId}` : `ID-${displayId}`}
-                                                        </div>
+                                                        {shortId ? (
+                                                            <div className="mt-2.5 inline-block px-3 py-1.5 rounded-lg border-2 border-dashed" style={{ borderColor: 'rgba(74,222,128,0.5)', background: 'rgba(74,222,128,0.1)' }}>
+                                                                <div className="text-[9px] uppercase font-bold tracking-widest mb-0.5" style={{ color: '#4ade80' }}>Ticket Code</div>
+                                                                <div className="text-xl lg:text-2xl font-black font-mono tracking-widest" style={{ color: '#4ade80', textShadow: '0 0 10px rgba(74,222,128,0.3)' }}>
+                                                                    {shortId}
+                                                                </div>
+                                                            </div>
+                                                        ) : (
+                                                            <div className="text-[10px] font-mono mt-1 tracking-wider opacity-60" style={{ color: 'var(--color-primary)' }}>
+                                                                ID-{displayId}
+                                                            </div>
+                                                        )}
                                                     </div>
                                                     <span className="px-2.5 py-1 rounded-full text-xs font-bold whitespace-nowrap flex-shrink-0"
                                                         style={{ background: statusStyle.bg, color: statusStyle.color }}>
@@ -466,11 +475,16 @@ export default function AdminDashboard() {
                                                                 : idx % 2 === 0 ? 'rgba(28,15,5,0.3)' : 'transparent',
                                                         }}
                                                     >
-                                                        <td className="p-2 sm:p-4 font-mono text-xs whitespace-nowrap" style={{ color: 'var(--color-cream-muted)' }}>
+                                                        <td className="p-2 sm:p-4 font-mono text-xs whitespace-nowrap align-middle" style={{ color: 'var(--color-cream-muted)' }}>
                                                             <div className="flex flex-col items-start gap-2">
-                                                                <span className="tracking-wider" style={{ color: shortId ? '#4ade80' : 'inherit', fontWeight: shortId ? 'bold' : 'normal', borderBottom: shortId ? '1px dashed #4ade80' : 'none' }}>
-                                                                    {shortId ? `CODE-${shortId}` : `ID-${displayId}`}
-                                                                </span>
+                                                                {shortId ? (
+                                                                    <div className="px-3 py-1.5 rounded-lg border-2 border-dashed text-center" style={{ borderColor: 'rgba(74,222,128,0.5)', background: 'rgba(74,222,128,0.1)' }}>
+                                                                        <div className="text-[9px] uppercase font-bold tracking-widest mb-0.5" style={{ color: '#4ade80' }}>Ticket Code</div>
+                                                                        <div className="text-xl font-black tracking-widest" style={{ color: '#4ade80', textShadow: '0 0 10px rgba(74,222,128,0.3)' }}>{shortId}</div>
+                                                                    </div>
+                                                                ) : (
+                                                                    <span className="opacity-60">ID-{displayId}…</span>
+                                                                )}
                                                                 {(tx.status === 'created' || tx.status === 'failed') && (
                                                                     <button
                                                                         onClick={() => forceVerifyOrder(tx.id)}
